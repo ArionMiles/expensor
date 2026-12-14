@@ -60,6 +60,12 @@ const transactionFixtures = vi.hoisted(() => {
     updated_at: '2026-04-05T09:15:00Z',
   }
 
+  const storeTransactions = Array.from({ length: 21 }, (_, index) => ({
+    ...coffee,
+    id: `store-tx-${index + 1}`,
+    merchant_info: `Store ${index + 1}`,
+  }))
+
   return {
     allTransactions: [coffee, pharmacy, rent],
     foodTransactions: [coffee],
@@ -67,6 +73,8 @@ const transactionFixtures = vi.hoisted(() => {
     creditCardTransactions: [coffee],
     searchCoffeeTransactions: [coffee],
     searchRentTransactions: [rent],
+    searchStorePages: [storeTransactions.slice(0, 20), storeTransactions.slice(20)],
+    searchStoreTotal: storeTransactions.length,
   }
 })
 
@@ -105,29 +113,33 @@ vi.mock('@/api/queries', () => ({
       category?: string
       source_type?: string
       bank?: string
+      page: number
     },
     searchQuery: string,
   ) => {
     const normalizedQuery = searchQuery.toLowerCase()
     const transactions =
-      normalizedQuery === 'coffee'
-        ? transactionFixtures.searchCoffeeTransactions
-        : normalizedQuery === 'rent'
-          ? transactionFixtures.searchRentTransactions
-          : filters.category === 'Housing'
-            ? transactionFixtures.housingTransactions
-            : filters.category === 'Food'
-              ? transactionFixtures.foodTransactions
-              : filters.source_type === 'Credit Card' || filters.bank === 'HDFC'
-                ? transactionFixtures.creditCardTransactions
-                : transactionFixtures.allTransactions
+      normalizedQuery === 'store'
+        ? transactionFixtures.searchStorePages[filters.page - 1]
+        : normalizedQuery === 'coffee'
+          ? transactionFixtures.searchCoffeeTransactions
+          : normalizedQuery === 'rent'
+            ? transactionFixtures.searchRentTransactions
+            : filters.category === 'Housing'
+              ? transactionFixtures.housingTransactions
+              : filters.category === 'Food'
+                ? transactionFixtures.foodTransactions
+                : filters.source_type === 'Credit Card' || filters.bank === 'HDFC'
+                  ? transactionFixtures.creditCardTransactions
+                  : transactionFixtures.allTransactions
 
     const totalAmount = transactions.reduce((sum, transaction) => sum + transaction.amount, 0)
 
     return {
       data: {
         transactions,
-        total: transactions.length,
+        total:
+          normalizedQuery === 'store' ? transactionFixtures.searchStoreTotal : transactions.length,
         total_amount: totalAmount,
         base_currency: 'USD',
       },
@@ -186,10 +198,6 @@ vi.mock('@/components/LabelSearch', () => ({
       onChange={(event) => onChange(event.target.value)}
     />
   ),
-}))
-
-vi.mock('@/components/Pagination', () => ({
-  Pagination: () => null,
 }))
 
 vi.mock('@/components/InlineSelect', () => ({
@@ -281,6 +289,32 @@ describe('Transactions', () => {
     expect(await screen.findByDisplayValue('rent')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Filter by category' })).toHaveValue('Housing')
     expect(screen.getByText('City Apartments')).toBeInTheDocument()
+  })
+
+  it('paginates filtered search results and resets to page one when the search changes', async () => {
+    const user = userEvent.setup()
+    renderTransactions('/transactions?q=store&bank=HDFC')
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+
+    expect(screen.getByTestId('location')).toHaveTextContent('q=store&bank=HDFC&page=2')
+    expect(screen.getByLabelText('Select transaction Store 21')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Previous page' }))
+
+    expect(screen.getByLabelText('Select transaction Store 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    const search = screen.getByRole('searchbox', { name: 'Search transactions' })
+    await user.clear(search)
+    await user.type(search, 'coffee')
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location')).toHaveTextContent('q=coffee&bank=HDFC&page=1')
+    })
+    expect(screen.getByLabelText('Select transaction Corner Coffee')).toBeInTheDocument()
   })
 
   it('highlights matching transaction text safely', async () => {
