@@ -353,10 +353,8 @@ jobs:
         include:
           - arch: x64
             runner: windows-2025
-            shell: powershell
           - arch: arm64
             runner: windows-11-arm
-            shell: pwsh
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
@@ -366,6 +364,12 @@ jobs:
           name: windows-smoke-assets
           path: dist/release
 
-      - name: Install, run, and reinstall Expensor
-        shell: ${{ matrix.shell }}
+      - name: Install, run, and reinstall with Windows PowerShell 5.1
+        if: matrix.arch == 'x64'
+        shell: powershell
+        run: ./tests/release/windows_smoke_test.ps1 -Assets dist/release
+
+      - name: Install, run, and reinstall with PowerShell 7
+        if: matrix.arch == 'arm64'
+        shell: pwsh
         run: ./tests/release/windows_smoke_test.ps1 -Assets dist/release
