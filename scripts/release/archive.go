@@ -2,6 +2,7 @@ package main
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"compress/gzip"
 	"crypto/sha256"
 	"flag"
@@ -19,7 +20,7 @@ type archiveEntry struct {
 	mode int64
 }
 
-var targets = []string{"linux_amd64", "linux_arm64", "darwin_amd64", "darwin_arm64"}
+var targets = []string{"linux_amd64", "linux_arm64", "darwin_amd64", "darwin_arm64", "windows_amd64", "windows_arm64"}
 
 func main() {
 	input := flag.String("input", "", "directory containing target binaries")
@@ -49,15 +50,19 @@ func packageArchives(input, output, version, config, license, notice string) err
 
 	checksums := make([]string, 0, len(targets))
 	for _, target := range targets {
-		name := fmt.Sprintf("expensor_%s_%s.tar.gz", version, target)
+		extension, suffix, archive := ".tar.gz", "", writeTarGz
+		if strings.HasPrefix(target, "windows_") {
+			extension, suffix, archive = ".zip", ".exe", writeZip
+		}
+		name := fmt.Sprintf("expensor_%s_%s%s", version, target, extension)
 		entries := []archiveEntry{
 			{name: "LICENSE", path: license, mode: 0o644},
 			{name: "NOTICE", path: notice, mode: 0o644},
 			{name: "config.toml.example", path: config, mode: 0o644},
-			{name: "expensor", path: filepath.Join(input, "expensor_"+target), mode: 0o755},
+			{name: "expensor" + suffix, path: filepath.Join(input, "expensor_"+target+suffix), mode: 0o755},
 		}
 		archivePath := filepath.Join(output, name)
-		if err := writeArchive(archivePath, entries); err != nil {
+		if err := archive(archivePath, entries); err != nil {
 			return fmt.Errorf("write %s: %w", name, err)
 		}
 		digest, err := fileChecksum(archivePath)
@@ -74,7 +79,7 @@ func packageArchives(input, output, version, config, license, notice string) err
 	return nil
 }
 
-func writeArchive(destination string, entries []archiveEntry) (returnErr error) {
+func writeTarGz(destination string, entries []archiveEntry) (returnErr error) {
 	file, err := os.OpenFile(destination, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
@@ -109,6 +114,37 @@ func writeArchive(destination string, entries []archiveEntry) (returnErr error) 
 		return err
 	}
 	return compressed.Close()
+}
+
+func writeZip(destination string, entries []archiveEntry) (returnErr error) {
+	file, err := os.Create(destination)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err := file.Close(); returnErr == nil {
+			returnErr = err
+		}
+	}()
+
+	archive := zip.NewWriter(file)
+	for _, entry := range entries {
+		contents, err := os.ReadFile(entry.path)
+		if err != nil {
+			return fmt.Errorf("read %s: %w", entry.path, err)
+		}
+		header := &zip.FileHeader{Name: entry.name, Method: zip.Deflate}
+		header.SetMode(os.FileMode(entry.mode))
+		header.Modified = time.Date(1980, time.January, 1, 0, 0, 0, 0, time.UTC)
+		writer, err := archive.CreateHeader(header)
+		if err != nil {
+			return err
+		}
+		if _, err := writer.Write(contents); err != nil {
+			return err
+		}
+	}
+	return archive.Close()
 }
 
 func fileChecksum(path string) ([sha256.Size]byte, error) {

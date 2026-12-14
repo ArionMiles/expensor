@@ -400,7 +400,7 @@ tasks:
 
   package:release:
     summary: Build deterministic native release archives.
-    desc: Builds embedded-UI binaries for Linux and macOS on amd64 and arm64, then writes archives and checksums.
+    desc: Builds embedded-UI binaries for Linux, macOS, and Windows on amd64 and arm64, then writes archives and checksums.
     deps: [frontend:build]
     vars:
       VERSION:

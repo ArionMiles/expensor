@@ -335,3 +335,41 @@ jobs:
 
       - name: Run release packaging checks
         run: task test:release
+
+      - name: Upload Windows archives for smoke testing
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-smoke-assets
+          path: |
+            dist/release/*_windows_*.zip
+            dist/release/*_checksums.txt
+          if-no-files-found: error
+
+  test-windows-install:
+    name: Test (Windows installer, ${{ matrix.arch }})
+    needs: test-release
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-smoke-assets
+          path: dist/release
+
+      - name: Install, run, and reinstall with Windows PowerShell 5.1
+        if: matrix.arch == 'x64'
+        shell: powershell
+        run: ./tests/release/windows_smoke_test.ps1 -Assets dist/release
+
+      - name: Install, run, and reinstall with PowerShell 7
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: ./tests/release/windows_smoke_test.ps1 -Assets dist/release

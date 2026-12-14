@@ -319,6 +319,10 @@ func createSecureDatabasePath(ctx context.Context, path string, hooks pathCreati
 		_ = file.Close()
 		return nil, nil, filesystemError("sqlite.connection.secure_database", "checking database file", err)
 	}
+	if err := validateDatabaseACL(file, "sqlite.connection.secure_database"); err != nil {
+		_ = file.Close()
+		return nil, nil, err
+	}
 	return file, info, nil
 }
 
@@ -370,7 +374,7 @@ func secureDatabaseParent(path string) (resultErr error) {
 	if !ownedByCurrentUser(info) {
 		return errors.B.Op("sqlite.connection.secure_parent").KindPermissionDenied().Text("database parent has an unsafe owner").Build()
 	}
-	if mode := info.Mode().Perm(); mode&0o700 != 0o700 || mode&0o077 != 0 {
+	if !hasPrivateDatabaseMode(info, 0o700) {
 		return errors.B.Op("sqlite.connection.secure_parent").KindPermissionDenied().Text("database parent has unsafe permissions").Build()
 	}
 	directory, err := os.Open(path)
@@ -389,7 +393,7 @@ func secureDatabaseParent(path string) (resultErr error) {
 	if !os.SameFile(info, openedInfo) {
 		return errors.B.Op("sqlite.connection.secure_parent").KindPermissionDenied().Text("database parent changed during validation").Build()
 	}
-	return nil
+	return validateDatabaseACL(directory, "sqlite.connection.secure_parent")
 }
 
 func createSecureDirectories(ctx context.Context, path string, hooks pathCreationHooks) error {
@@ -567,7 +571,7 @@ func validateExistingDatabasePath(ctx context.Context, path string, hooks pathCr
 	if !ownedByCurrentUser(info) {
 		return nil, nil, errors.B.Op("sqlite.connection.validate_path").KindPermissionDenied().Text("database file has an unsafe owner").Build()
 	}
-	if mode := info.Mode().Perm(); mode&0o600 != 0o600 || mode&0o077 != 0 {
+	if !hasPrivateDatabaseMode(info, 0o600) {
 		return nil, nil, errors.B.Op("sqlite.connection.validate_path").KindPermissionDenied().Text("database file has unsafe permissions").Build()
 	}
 	validationFile, err := os.Open(path)
@@ -582,6 +586,10 @@ func validateExistingDatabasePath(ctx context.Context, path string, hooks pathCr
 	if !os.SameFile(info, openedInfo) {
 		_ = validationFile.Close()
 		return nil, nil, errors.B.Op("sqlite.connection.validate_path").KindPermissionDenied().Text("database file changed during validation").Build()
+	}
+	if err := validateDatabaseACL(validationFile, "sqlite.connection.validate_path"); err != nil {
+		_ = validationFile.Close()
+		return nil, nil, err
 	}
 	file, err := os.OpenFile(path, os.O_RDWR, 0)
 	if err != nil {
