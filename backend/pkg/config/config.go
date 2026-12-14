@@ -214,7 +214,7 @@ func Load() (App, error) {
 	}
 	if cfg.Database.Backend == "" || cfg.Database.Backend == DatabaseBackendSQLite {
 		home, _ := os.UserHomeDir()
-		path, err := resolveSQLitePath(runtime.GOOS, home, os.Getenv("XDG_DATA_HOME"), cfg.Database.SQLite.Path)
+		path, err := resolveSQLitePath(runtime.GOOS, home, os.Getenv("XDG_DATA_HOME"), os.Getenv("LOCALAPPDATA"), cfg.Database.SQLite.Path)
 		if err != nil {
 			return App{}, err
 		}
@@ -236,12 +236,18 @@ func Load() (App, error) {
 	return cfg, nil
 }
 
-func resolveSQLitePath(goos, home, xdgDataHome, explicit string) (string, error) {
+func resolveSQLitePath(goos, home, xdgDataHome, localAppData, explicit string) (string, error) {
 	if strings.TrimSpace(explicit) != "" {
 		return filepath.Clean(explicit), nil
 	}
 	if goos == "linux" && strings.TrimSpace(xdgDataHome) != "" {
 		return filepath.Join(xdgDataHome, "expensor", "expensor.db"), nil
+	}
+	if goos == "windows" {
+		if strings.TrimSpace(localAppData) == "" {
+			return "", errors.B.Op("config.sqlite_path").KindInvalidArgument().Text("LOCALAPPDATA is required for the default SQLite path").Build()
+		}
+		return filepath.Join(localAppData, "Expensor", "expensor.db"), nil
 	}
 	if strings.TrimSpace(home) == "" {
 		return "", errors.B.Op("config.sqlite_path").KindInvalidArgument().Text("home directory is required for the default SQLite path").Build()
@@ -278,6 +284,11 @@ func configFilePath() (string, bool) {
 		return path, true
 	}
 	configHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME"))
+	if configHome == "" && runtime.GOOS == "windows" {
+		if localAppData := os.Getenv("LOCALAPPDATA"); localAppData != "" {
+			return filepath.Join(localAppData, "Expensor", "config.toml"), false
+		}
+	}
 	if configHome == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {

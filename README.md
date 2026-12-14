@@ -26,7 +26,11 @@ We use LLM-assisted coding tools across parts of this codebase. Nothing ships th
 
 ## Quick Start
 
-The fastest way to run Expensor is Docker Compose. The default deployment starts one Expensor service with a persistent SQLite database.
+Choose [Docker Compose](#docker-compose), [Homebrew](#macos-with-homebrew), the [Windows installer](#windows-with-powershell), or the [Linux and macOS installer](#linux-and-macos-without-homebrew).
+
+### Docker Compose
+
+The default deployment starts one Expensor service with a persistent SQLite database.
 
 ```bash
 # Download the Docker Compose file
@@ -74,7 +78,47 @@ docker compose -f docker-compose.postgres.yml up -d
 
 Set `EXPENSOR_POSTGRES_PASSWORD` before the first start to replace the local default password.
 
-### Native Installation
+### macOS with Homebrew
+
+On Apple silicon or Intel Macs, add the third-party tap and trust the Expensor formula. These commands will be available starting with the first release that publishes to the tap.
+
+```bash
+brew tap arionmiles/tap
+brew trust --formula arionmiles/tap/expensor
+brew install arionmiles/tap/expensor
+expensor init
+expensor
+```
+
+Open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard. Stop Expensor before upgrading with `brew upgrade arionmiles/tap/expensor`.
+
+### Windows with PowerShell
+
+Use Windows PowerShell 5.1 or PowerShell 7 on a 64-bit Windows PC (x64 or Arm64). Starting with the first release that includes Windows assets, the installer downloads and verifies the latest stable release and installs it for your Windows user.
+
+```powershell
+$installer = Join-Path $env:TEMP "install-expensor.ps1"
+Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri "https://github.com/ArionMiles/expensor/releases/latest/download/install.ps1" -OutFile $installer
+```
+
+Review the downloaded script, then run it and start Expensor.
+
+```powershell
+Unblock-File -LiteralPath $installer
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $installer
+if ($LASTEXITCODE -ne 0) { throw "Expensor installation failed." }
+
+$expensor = Join-Path $env:LOCALAPPDATA "Expensor\bin\expensor.exe"
+& $expensor init
+if ($LASTEXITCODE -ne 0) { throw "Expensor initialization failed." }
+& $expensor
+```
+
+Open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard. To upgrade, stop Expensor and rerun the installer. To start it again, run the installed executable.
+
+You can also download the script with `curl.exe --fail --location --output $installer "https://github.com/ArionMiles/expensor/releases/latest/download/install.ps1"`. The bare `curl` command is an alias for `Invoke-WebRequest` in Windows PowerShell 5.1. [Microsoft’s curl documentation](https://learn.microsoft.com/en-us/windows/curl/)
+
+### Linux and macOS without Homebrew
 
 Release archives support Linux and macOS on amd64 and arm64. The installer verifies the archive checksum and does not replace an existing key or configuration file.
 
@@ -93,6 +137,9 @@ Native installations use these default database paths:
 
 - Linux: `${XDG_DATA_HOME:-$HOME/.local/share}/expensor/expensor.db`
 - macOS: `$HOME/Library/Application Support/Expensor/expensor.db`
+- Windows: `%LOCALAPPDATA%\Expensor\expensor.db`
+
+The default native configuration and `secret.key` live in `${XDG_CONFIG_HOME:-$HOME/.config}/expensor` on Linux and macOS, and `%LOCALAPPDATA%\Expensor` on Windows.
 
 Set `EXPENSOR_SQLITE_PATH` to use a different path. Stop Expensor before you copy the database, `-wal`, and `-shm` files for a backup. Back up the encryption key with the database.
 
@@ -196,7 +243,9 @@ Most setup happens in the web UI. Environment variables are only needed for depl
 
 Tip builds are also published with a pinnable tag: `ghcr.io/arionmiles/expensor:tip-<sha7>`.
 
-Each stable release also contains native archives for Linux and macOS, SHA-256 checksums, and `install.sh`. Latest release: see [Releases](https://github.com/ArionMiles/expensor/releases).
+Stable releases include native archives for Linux, macOS, and Windows, SHA-256 checksums, and `install.sh` and `install.ps1`. See [Releases](https://github.com/ArionMiles/expensor/releases).
+
+The release workflow publishes the latest stable macOS formula to [ArionMiles/homebrew-tap](https://github.com/ArionMiles/homebrew-tap). Set the `TAP_GITHUB_TOKEN` Actions secret in Expensor to a fine-grained token with **Contents: Read and write** access to the tap repository.
 
 ## Contributing
 

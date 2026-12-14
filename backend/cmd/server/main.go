@@ -19,6 +19,14 @@ func main() {
 }
 
 func run() int {
+	if len(os.Args) == 2 && os.Args[1] == "init" {
+		if err := config.InitNative(); err != nil {
+			fmt.Fprintf(os.Stderr, "failed to initialize configuration: %v\n", err)
+			return 1
+		}
+		return 0
+	}
+
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to load configuration: %v\n", err)
