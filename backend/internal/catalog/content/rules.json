@@ -95,6 +95,15 @@
       "merchant_regex": "Info:\\s*(.*?)\\.",
       "currency_regex": "",
       "source": { "type": "Debit Card", "label": "ICICI Debit Card", "bank": "ICICI" }
+    },
+    {
+      "name": "ICICI Debit Card Withdrawal",
+      "sender_emails": ["info@icici.bank.in"],
+      "subject_contains": "Transaction alert for your ICICI Bank debit card",
+      "amount_regex": "of Rs\\. ([\\d,]+\\.\\d{2}) has been made",
+      "merchant_regex": "(Cash Withdrawal) of Rs\\. [\\d,]+\\.\\d{2} has been made",
+      "currency_regex": "",
+      "source": { "type": "Debit Card", "label": "ICICI Debit Card", "bank": "ICICI" }
     }
   ]
 }
