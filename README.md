@@ -20,13 +20,54 @@ More screenshots are available in [`docs/screenshots`](docs/screenshots/).
 
 Expensor reads expense-related emails from Gmail or Thunderbird and extracts transaction details with configurable rules. It uses SQLite by default and also supports PostgreSQL. The server includes the production web UI in one binary.
 
-## AI Usage
-
-We use LLM-assisted coding tools across parts of this codebase. Nothing ships that a maintainer has not read and understood: every change goes through a pull request, is reviewed and tested, and has a human who can answer for it. "The AI wrote that" is not an answer any of us would accept from ourselves.
-
 ## Quick Start
 
-Choose [Docker Compose](#docker-compose), [Homebrew](#macos-with-homebrew), the [Windows installer](#windows-with-powershell), or the [Linux and macOS installer](#linux-and-macos-without-homebrew).
+### macOS
+
+```bash
+brew tap arionmiles/tap
+brew trust --formula arionmiles/tap/expensor
+brew install arionmiles/tap/expensor
+expensor init
+expensor
+```
+
+Open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard. Upgrade with `brew upgrade arionmiles/tap/expensor`, then restart Expensor to use the new version.
+
+### Windows
+
+Use Windows PowerShell 5.1 or PowerShell 7 on a 64-bit Windows PC (x64 or Arm64).
+
+```powershell
+$installer = Join-Path $env:TEMP "install-expensor.ps1"
+Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri "https://github.com/ArionMiles/expensor/releases/latest/download/install.ps1" -OutFile $installer
+```
+
+Review the downloaded script, then run it and start Expensor.
+
+```powershell
+Unblock-File -LiteralPath $installer
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $installer
+if ($LASTEXITCODE -ne 0) { throw "Expensor installation failed." }
+
+$expensor = Join-Path $env:LOCALAPPDATA "Expensor\bin\expensor.exe"
+& $expensor init
+if ($LASTEXITCODE -ne 0) { throw "Expensor initialization failed." }
+& $expensor
+```
+
+### Linux and macOS (without Homebrew)
+
+Release archives support Linux and macOS on amd64 and arm64. The installer verifies the archive checksum and does not replace an existing key or configuration file.
+
+```bash
+VERSION=v0.2.6
+curl -fsSLO "https://github.com/ArionMiles/expensor/releases/download/$VERSION/install.sh"
+EXPENSOR_VERSION="$VERSION" sh install.sh
+~/.local/bin/expensor
+```
+
+Replace the version with the required release. The installer creates configuration under `${XDG_CONFIG_HOME:-$HOME/.config}/expensor`. Every release also includes a checksum manifest for manual verification.
 
 ### Docker Compose
 
@@ -47,7 +88,17 @@ Open `http://localhost:8080` and follow the onboarding wizard.
 
 This starts the UI and API on port `8080`. The `expensor_data` volume stores the SQLite database and all application state.
 
-### Encryption Secret
+#### With PostgreSQL
+
+Use the explicit PostgreSQL Compose file when you need a separate database service:
+
+```bash
+curl -LO https://raw.githubusercontent.com/ArionMiles/expensor/refs/heads/main/deploy/docker-compose.postgres.yml
+export EXPENSOR_SECRET_KEY="$(openssl rand -base64 32)"
+docker compose -f docker-compose.postgres.yml up -d
+```
+
+#### Encryption Secret
 
 Expensor encrypts reader secrets and OAuth tokens before storage. Back up `EXPENSOR_SECRET_KEY`. If you lose it, Expensor cannot decrypt saved reader credentials.
 
@@ -66,70 +117,11 @@ EXPENSOR_SECRET_KEY=base64-encoded-key-here
 
 If you are running from a cloned repository, `task secrets:generate` prints a valid base64-encoded 32-byte key.
 
-### PostgreSQL Deployment
-
-Use the explicit PostgreSQL Compose file when you need a separate database service:
-
-```bash
-curl -LO https://raw.githubusercontent.com/ArionMiles/expensor/refs/heads/main/deploy/docker-compose.postgres.yml
-export EXPENSOR_SECRET_KEY="$(openssl rand -base64 32)"
-docker compose -f docker-compose.postgres.yml up -d
-```
-
 Set `EXPENSOR_POSTGRES_PASSWORD` before the first start to replace the local default password.
-
-### macOS with Homebrew
-
-On Apple silicon or Intel Macs, add the third-party tap and trust the Expensor formula. These commands will be available starting with the first release that publishes to the tap.
-
-```bash
-brew tap arionmiles/tap
-brew trust --formula arionmiles/tap/expensor
-brew install arionmiles/tap/expensor
-expensor init
-expensor
-```
-
-Open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard. Stop Expensor before upgrading with `brew upgrade arionmiles/tap/expensor`.
-
-### Windows with PowerShell
-
-Use Windows PowerShell 5.1 or PowerShell 7 on a 64-bit Windows PC (x64 or Arm64). Starting with the first release that includes Windows assets, the installer downloads and verifies the latest stable release and installs it for your Windows user.
-
-```powershell
-$installer = Join-Path $env:TEMP "install-expensor.ps1"
-Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri "https://github.com/ArionMiles/expensor/releases/latest/download/install.ps1" -OutFile $installer
-```
-
-Review the downloaded script, then run it and start Expensor.
-
-```powershell
-Unblock-File -LiteralPath $installer
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $installer
-if ($LASTEXITCODE -ne 0) { throw "Expensor installation failed." }
-
-$expensor = Join-Path $env:LOCALAPPDATA "Expensor\bin\expensor.exe"
-& $expensor init
-if ($LASTEXITCODE -ne 0) { throw "Expensor initialization failed." }
-& $expensor
-```
 
 Open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard. To upgrade, stop Expensor and rerun the installer. To start it again, run the installed executable.
 
 You can also download the script with `curl.exe --fail --location --output $installer "https://github.com/ArionMiles/expensor/releases/latest/download/install.ps1"`. The bare `curl` command is an alias for `Invoke-WebRequest` in Windows PowerShell 5.1. [Microsoft’s curl documentation](https://learn.microsoft.com/en-us/windows/curl/)
-
-### Linux and macOS without Homebrew
-
-Release archives support Linux and macOS on amd64 and arm64. The installer verifies the archive checksum and does not replace an existing key or configuration file.
-
-```bash
-VERSION=v0.2.6
-curl -fsSLO "https://github.com/ArionMiles/expensor/releases/download/$VERSION/install.sh"
-EXPENSOR_VERSION="$VERSION" sh install.sh
-~/.local/bin/expensor
-```
-
-Replace the version with the required release. The installer creates configuration under `${XDG_CONFIG_HOME:-$HOME/.config}/expensor`. Every release also includes a checksum manifest for manual verification.
 
 ### SQLite Data And Backups
 
@@ -144,6 +136,8 @@ The default native configuration and `secret.key` live in `${XDG_CONFIG_HOME:-$H
 Set `EXPENSOR_SQLITE_PATH` to use a different path. Stop Expensor before you copy the database, `-wal`, and `-shm` files for a backup. Back up the encryption key with the database.
 
 SQLite is suitable for one Expensor process. Use PostgreSQL when several application processes must share one database or when external database operations are required.
+
+## Provider specific notes
 
 ### Thunderbird
 
@@ -212,34 +206,34 @@ flowchart LR
 
 Most setup happens in the web UI. Environment variables are only needed for deployment wiring and a few runtime defaults.
 
-| Variable | Use |
-|----------|-----|
-| `BASE_URL` | Public URL used for OAuth redirects. Set this if Expensor is not reached at `http://localhost:8080`. |
-| `FRONTEND_URL` | Post-auth redirect target. Usually leave unset unless running the Vite dev server separately. |
-| `EXPENSOR_DB_BACKEND` | Database backend: `sqlite` or `postgres`. Empty values use SQLite. |
-| `EXPENSOR_SQLITE_PATH` | SQLite database path. Empty values use the platform data directory. |
-| `EXPENSOR_SQLITE_BUSY_TIMEOUT` | SQLite lock wait timeout. Defaults to `5s`. |
-| `POSTGRES_HOST` | PostgreSQL host. Required outside the bundled Compose setup. |
-| `POSTGRES_DB` | PostgreSQL database name. |
-| `POSTGRES_USER` | PostgreSQL user. |
-| `POSTGRES_PASSWORD` | PostgreSQL password. |
-| `POSTGRES_PORT` | PostgreSQL port. Defaults to `5432`. |
-| `POSTGRES_SSLMODE` | PostgreSQL SSL mode. Defaults to `disable`. |
-| `EXPENSOR_SECRET_KEY` | Base64-encoded 32-byte key used to encrypt reader client secrets and OAuth tokens. Required unless `EXPENSOR_SECRET_KEY_FILE` is set. |
-| `EXPENSOR_SECRET_KEY_FILE` | Path to a file containing the base64-encoded encryption key. Required unless `EXPENSOR_SECRET_KEY` is set. |
-| `LOG_LEVEL` | Minimum log level: `DEBUG`, `INFO`, `WARN`, or `ERROR`. Defaults to `INFO`. |
-| `LOG_JSON` | Set to `true` for structured JSON logs. Defaults to `false`. |
-| `EXPENSOR_OBSERVABILITY_ENABLED` | Enable OpenTelemetry traces and metrics. Defaults to `false`. |
-| `EXPENSOR_OBSERVABILITY_EXPORTER` | Telemetry exporter. Supported values are `none` and `otlp`. |
-| `EXPENSOR_OBSERVABILITY_OTLP_ENDPOINT` | OTLP gRPC collector endpoint. |
-| `EXPENSOR_OBSERVABILITY_OTLP_INSECURE` | Set to `true` for an insecure OTLP gRPC connection. |
+| Variable                               | Use                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `BASE_URL`                             | Public URL used for OAuth redirects. Set this if Expensor is not reached at `http://localhost:8080`.                                  |
+| `FRONTEND_URL`                         | Post-auth redirect target. Usually leave unset unless running the Vite dev server separately.                                         |
+| `EXPENSOR_DB_BACKEND`                  | Database backend: `sqlite` or `postgres`. Empty values use SQLite.                                                                    |
+| `EXPENSOR_SQLITE_PATH`                 | SQLite database path. Empty values use the platform data directory.                                                                   |
+| `EXPENSOR_SQLITE_BUSY_TIMEOUT`         | SQLite lock wait timeout. Defaults to `5s`.                                                                                           |
+| `POSTGRES_HOST`                        | PostgreSQL host. Required outside the bundled Compose setup.                                                                          |
+| `POSTGRES_DB`                          | PostgreSQL database name.                                                                                                             |
+| `POSTGRES_USER`                        | PostgreSQL user.                                                                                                                      |
+| `POSTGRES_PASSWORD`                    | PostgreSQL password.                                                                                                                  |
+| `POSTGRES_PORT`                        | PostgreSQL port. Defaults to `5432`.                                                                                                  |
+| `POSTGRES_SSLMODE`                     | PostgreSQL SSL mode. Defaults to `disable`.                                                                                           |
+| `EXPENSOR_SECRET_KEY`                  | Base64-encoded 32-byte key used to encrypt reader client secrets and OAuth tokens. Required unless `EXPENSOR_SECRET_KEY_FILE` is set. |
+| `EXPENSOR_SECRET_KEY_FILE`             | Path to a file containing the base64-encoded encryption key. Required unless `EXPENSOR_SECRET_KEY` is set.                            |
+| `LOG_LEVEL`                            | Minimum log level: `DEBUG`, `INFO`, `WARN`, or `ERROR`. Defaults to `INFO`.                                                           |
+| `LOG_JSON`                             | Set to `true` for structured JSON logs. Defaults to `false`.                                                                          |
+| `EXPENSOR_OBSERVABILITY_ENABLED`       | Enable OpenTelemetry traces and metrics. Defaults to `false`.                                                                         |
+| `EXPENSOR_OBSERVABILITY_EXPORTER`      | Telemetry exporter. Supported values are `none` and `otlp`.                                                                           |
+| `EXPENSOR_OBSERVABILITY_OTLP_ENDPOINT` | OTLP gRPC collector endpoint.                                                                                                         |
+| `EXPENSOR_OBSERVABILITY_OTLP_INSECURE` | Set to `true` for an insecure OTLP gRPC connection.                                                                                   |
 
 ## Releases
 
-| Channel | Image | Updated |
-|---------|-------|---------|
-| Stable | `ghcr.io/arionmiles/expensor:<version>` | On git tag push |
-| Tip | `ghcr.io/arionmiles/expensor:tip` | On every merge to `main` |
+| Channel | Image                                   | Updated                  |
+| ------- | --------------------------------------- | ------------------------ |
+| Stable  | `ghcr.io/arionmiles/expensor:<version>` | On git tag push          |
+| Tip     | `ghcr.io/arionmiles/expensor:tip`       | On every merge to `main` |
 
 Tip builds are also published with a pinnable tag: `ghcr.io/arionmiles/expensor:tip-<sha7>`.
 
@@ -254,3 +248,7 @@ Repository structure, local development commands, testing guidance, internationa
 ## Third-Party Notices
 
 The Gmail and Thunderbird icons used in this project are trademarks of their respective owners, Google LLC and MZLA Technologies Corporation. They are used solely to identify the services Expensor integrates with. See [NOTICE](NOTICE) for full attribution.
+
+## AI Usage
+
+We use LLM-assisted coding tools across parts of this codebase. Nothing ships that a maintainer has not read and understood: every change goes through a pull request, is reviewed and tested, and has a human who can answer for it. "The AI wrote that" is not an answer any of us would accept from ourselves.
