@@ -91,7 +91,9 @@ try {
     })
 
     if (shot.name.startsWith('dashboard-')) {
-      await page.getByText('daemon running').waitFor({ state: 'visible', timeout: 15000 })
+      await page
+        .getByRole('button', { name: 'scanning active', exact: true })
+        .waitFor({ state: 'visible', timeout: 15000 })
       await page
         .getByRole('heading', { name: 'Dashboard Summary' })
         .waitFor({ state: 'visible', timeout: 15000 })
