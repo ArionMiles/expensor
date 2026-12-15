@@ -87,10 +87,12 @@ tasks:
   # ── TESTING ──────────────────────────────────────────────────────────────────
 
   test:be:
-    summary: Run Go unit tests.
-    desc: Run all Go unit tests with verbose output. Integration tests require Docker; use -short to skip them.
+    summary: Run Go tests with coverage.
+    desc: >-
+      Runs the backend Go test suite and writes backend/coverage.out.
+      Integration tests require Docker. Set GOFLAGS=-short to skip them.
     dir: backend
-    cmd: go test -v ./...
+    cmd: go test -v -coverprofile=coverage.out ./...
 
   test:be:store:
     summary: Run all backend store tests.
@@ -111,21 +113,11 @@ tasks:
     cmd: go test -v ./internal/store/sqlite/...
 
   test:be:cover:
-    summary: Run Go unit tests with coverage report.
+    summary: Run Go tests and enforce the backend coverage floor.
     desc: >-
-      Executes the backend Go test suite with coverage profiling enabled and
-      prints the function-level coverage summary for CI and local inspection.
+      Runs test:be and fails if statement coverage is below BACKEND_COVERAGE_MIN.
     dir: backend
-    cmd: |
-      go test -v -coverprofile=coverage.out ./...
-      go tool cover -func=coverage.out
-
-  test:be:cover:check:
-    summary: Verify backend unit coverage against the configured floor.
-    desc: >-
-      Parses backend/coverage.out and fails if the total unit-test statements
-      coverage is below BACKEND_COVERAGE_MIN.
-    dir: backend
+    deps: [test:be]
     cmd: ../scripts/coverage/check-backend.sh coverage.out "${BACKEND_COVERAGE_MIN:-45.0}"
 
   test:be:component:
@@ -163,14 +155,14 @@ tasks:
       - docker compose -f tests/contract/docker-compose.yml down -v --remove-orphans
 
   test:fe:
-    summary: Run frontend unit and component tests.
+    summary: Run frontend tests with coverage.
     desc: >-
-      Executes the Vitest suite in non-watch mode for the frontend app.
-      Intended for local verification and CI.
+      Runs the frontend Vitest suite with V8 coverage and runs the script tests.
+      Writes coverage artifacts under frontend/coverage.
     dir: frontend
     deps: [frontend:install]
     cmds:
-      - npm run test
+      - npm run test:cover
       - npm run test:scripts
 
   test:release:archives:
@@ -227,21 +219,11 @@ tasks:
     cmd: npm run test:watch
 
   test:fe:cover:
-    summary: Run frontend tests with coverage output.
+    summary: Run frontend tests and enforce the frontend coverage floor.
     desc: >-
-      Executes the frontend Vitest suite with V8 coverage enabled and writes
-      coverage artifacts under the frontend coverage directory.
+      Runs test:fe and fails if statement coverage is below FRONTEND_COVERAGE_MIN.
     dir: frontend
-    deps: [frontend:install]
-    cmd: npm run test:cover
-
-  test:fe:cover:check:
-    summary: Verify frontend app coverage against the configured floor.
-    desc: >-
-      Parses frontend/coverage/coverage-summary.json and fails if the total
-      app statements coverage is below FRONTEND_COVERAGE_MIN.
-    dir: frontend
-    deps: [frontend:install]
+    deps: [test:fe]
     cmd: node ../scripts/coverage/check-frontend.mjs coverage/coverage-summary.json "${FRONTEND_COVERAGE_MIN:-22.5}"
 
   test:fe:e2e:
