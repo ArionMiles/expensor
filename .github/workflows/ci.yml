@@ -122,14 +122,8 @@ jobs:
         with:
           version: 3.x
 
-      - name: Run tests
-        run: task test:be
-
-      - name: Run backend coverage
+      - name: Run backend tests and enforce coverage floor
         run: task test:be:cover
-
-      - name: Enforce backend coverage floor
-        run: task test:be:cover:check
 
       - name: Upload backend coverage artifact
         uses: actions/upload-artifact@v7
@@ -163,14 +157,8 @@ jobs:
         run: npm ci
         working-directory: frontend
 
-      - name: Run frontend tests
-        run: task test:fe
-
-      - name: Run frontend coverage
+      - name: Run frontend tests and enforce coverage floor
         run: task test:fe:cover
-
-      - name: Enforce frontend coverage floor
-        run: task test:fe:cover:check
 
       - name: Upload frontend coverage artifact
         uses: actions/upload-artifact@v7
