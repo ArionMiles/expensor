@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -96,16 +97,43 @@ func TestLoadAuthEncryptionKey(t *testing.T) {
 	}
 }
 
-func TestLoadRequiresAuthEncryptionKey(t *testing.T) {
-	clearConfigEnv(t)
-	t.Setenv("EXPENSOR_DB_BACKEND", "postgres")
-	t.Setenv("POSTGRES_HOST", "localhost")
-	t.Setenv("POSTGRES_DB", "expensor")
-	t.Setenv("POSTGRES_USER", "expensor")
+func TestLoadPersistsDefaultEncryptionKey(t *testing.T) {
+	setRequiredPostgresEnv(t)
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("EXPENSOR_SECRET_KEY", "") // Compose passes an empty value when unset.
+	keyPath := filepath.Join(dir, "expensor", "secret.key")
 
-	_, err := config.Load()
-	if err == nil || !strings.Contains(err.Error(), "EXPENSOR_SECRET_KEY") {
-		t.Fatalf("expected missing EXPENSOR_SECRET_KEY error, got %v", err)
+	first, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Security.SecretKeyFile != keyPath || len(first.Security.SecretKey) != 32 {
+		t.Fatal("did not load the default key")
+	}
+	info, err := os.Stat(keyPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("key file permissions = %o, want 600", info.Mode().Perm())
+	}
+	t.Setenv("EXPENSOR_CONFIG_FILE", "") // Disabling TOML loading keeps the default key location.
+	second, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(first.Security.SecretKey, second.Security.SecretKey) {
+		t.Fatal("the default key changed on reload")
+	}
+	if err := os.WriteFile(keyPath, []byte("invalid"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := config.Load(); err == nil {
+		t.Fatal("loaded a corrupt default key")
+	}
+	if contents, err := os.ReadFile(keyPath); err != nil || string(contents) != "invalid" {
+		t.Fatal("replaced a corrupt default key")
 	}
 }
 

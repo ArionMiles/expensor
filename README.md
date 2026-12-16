@@ -77,16 +77,13 @@ The default deployment starts one Expensor service with a persistent SQLite data
 # Download the Docker Compose file
 curl -LO https://raw.githubusercontent.com/ArionMiles/expensor/refs/heads/main/deploy/docker-compose.yml
 
-# Generate and export the encryption key used for reader credentials and OAuth tokens
-export EXPENSOR_SECRET_KEY="$(openssl rand -base64 32)"
-
 # Start the services
 docker compose up -d
 ```
 
 Open `http://localhost:8080` and follow the onboarding wizard.
 
-This starts the UI and API on port `8080`. The `expensor_data` volume stores the SQLite database and all application state.
+This starts the UI and API on port `8080`. The `expensor_data` volume stores the SQLite database and the automatically generated encryption key.
 
 #### With PostgreSQL
 
@@ -94,30 +91,16 @@ Use the explicit PostgreSQL Compose file when you need a separate database servi
 
 ```bash
 curl -LO https://raw.githubusercontent.com/ArionMiles/expensor/refs/heads/main/deploy/docker-compose.postgres.yml
-export EXPENSOR_SECRET_KEY="$(openssl rand -base64 32)"
 docker compose -f docker-compose.postgres.yml up -d
 ```
 
+The `postgres_data` volume stores the database. The `expensor_config` volume stores the automatically generated encryption key. Set `EXPENSOR_POSTGRES_PASSWORD` before the first start to replace the local default password.
+
 #### Encryption Secret
 
-Expensor encrypts reader secrets and OAuth tokens before storage. Back up `EXPENSOR_SECRET_KEY`. If you lose it, Expensor cannot decrypt saved reader credentials.
+Expensor creates `secret.key` on first startup and reuses it for reader credentials, OAuth tokens, and AI provider credentials. The Docker image stores it at `/app/data/expensor/secret.key`. With plain `docker run`, mount a persistent volume at `/app/data` and set `EXPENSOR_SQLITE_PATH=/app/data/expensor/expensor.db` if you use SQLite. Back up the key and restore it with the database.
 
-For one-off shell usage:
-
-```bash
-export EXPENSOR_SECRET_KEY="$(openssl rand -base64 32)"
-docker compose up -d
-```
-
-For a persistent Compose setup, create a `.env` file next to `docker-compose.yml`:
-
-```dotenv
-EXPENSOR_SECRET_KEY=base64-encoded-key-here
-```
-
-If you are running from a cloned repository, `task secrets:generate` prints a valid base64-encoded 32-byte key.
-
-Set `EXPENSOR_POSTGRES_PASSWORD` before the first start to replace the local default password.
+If an existing installation used `EXPENSOR_SECRET_KEY`, keep the original value in `.env` next to the Compose file. Native installations can also reference an existing key file through `EXPENSOR_SECRET_KEY_FILE`. All Expensor instances sharing one PostgreSQL database must use the same key. If the original key is lost, upload the provider credentials again and reauthorize OAuth connections.
 
 Open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard. To upgrade, stop Expensor and rerun the installer. To start it again, run the installed executable.
 
@@ -219,8 +202,8 @@ Most setup happens in the web UI. Environment variables are only needed for depl
 | `POSTGRES_PASSWORD`                    | PostgreSQL password.                                                                                                                  |
 | `POSTGRES_PORT`                        | PostgreSQL port. Defaults to `5432`.                                                                                                  |
 | `POSTGRES_SSLMODE`                     | PostgreSQL SSL mode. Defaults to `disable`.                                                                                           |
-| `EXPENSOR_SECRET_KEY`                  | Base64-encoded 32-byte key used to encrypt reader client secrets and OAuth tokens. Required unless `EXPENSOR_SECRET_KEY_FILE` is set. |
-| `EXPENSOR_SECRET_KEY_FILE`             | Path to a file containing the base64-encoded encryption key. Required unless `EXPENSOR_SECRET_KEY` is set.                            |
+| `EXPENSOR_SECRET_KEY`                  | Optional base64-encoded 32-byte key. When neither key setting is supplied, Expensor creates and reuses `secret.key` in its configuration directory. |
+| `EXPENSOR_SECRET_KEY_FILE`             | Optional path to an existing file containing the base64-encoded encryption key. Use one key setting at a time.                     |
 | `LOG_LEVEL`                            | Minimum log level: `DEBUG`, `INFO`, `WARN`, or `ERROR`. Defaults to `INFO`.                                                           |
 | `LOG_JSON`                             | Set to `true` for structured JSON logs. Defaults to `false`.                                                                          |
 | `EXPENSOR_OBSERVABILITY_ENABLED`       | Enable OpenTelemetry traces and metrics. Defaults to `false`.                                                                         |
