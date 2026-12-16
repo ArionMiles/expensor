@@ -90,7 +90,8 @@ WORKDIR /app
 # Copy the Go binary
 COPY --from=backend-builder /build/backend/expensor /app/expensor
 
-# Prepare a private SQLite directory that is copied into new named volumes.
+# Store the default key and SQLite database in the persistent data mount.
+ENV XDG_CONFIG_HOME=/app/data
 RUN mkdir -p /app/data/expensor && \
     chmod 0700 /app/data/expensor && \
     chown -R expensor:expensor /app
