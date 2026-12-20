@@ -3,8 +3,8 @@
 # Start:  docker compose -f docker-compose.postgres.yml up -d
 # Open:   http://localhost:8080
 #
-# Generate an encryption key with `openssl rand -base64 32` and set
-# EXPENSOR_SECRET_KEY in your shell or a .env file before starting.
+# The encryption key is created in the expensor_config volume on first start.
+# Existing installs that supplied EXPENSOR_SECRET_KEY must keep the same value.
 
 services:
   postgres:
@@ -38,9 +38,11 @@ services:
       POSTGRES_USER: expensor
       POSTGRES_PASSWORD: ${EXPENSOR_POSTGRES_PASSWORD:-expensor_password}
       POSTGRES_SSLMODE: disable
-      EXPENSOR_SECRET_KEY: ${EXPENSOR_SECRET_KEY:?set EXPENSOR_SECRET_KEY with openssl rand -base64 32}
+      EXPENSOR_SECRET_KEY: ${EXPENSOR_SECRET_KEY:-}
       LOG_LEVEL: INFO
       # BASE_URL: http://localhost:8080
+    volumes:
+      - expensor_config:/app/data
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/health >/dev/null 2>&1"]
       interval: 10s
@@ -49,3 +51,4 @@ services:
 
 volumes:
   postgres_data:
+  expensor_config:

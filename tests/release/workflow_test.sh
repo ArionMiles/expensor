@@ -4,7 +4,7 @@ set -eu
 workflow=.github/workflows/release.yml
 
 checkout_count=$(grep -c 'ref: \${{ github.sha }}' "$workflow" || true)
-if [ "$checkout_count" -ne 3 ]; then
+if [ "$checkout_count" -ne 4 ]; then
   echo "release jobs must check out the triggering commit" >&2
   exit 1
 fi

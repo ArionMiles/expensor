@@ -4,8 +4,8 @@
 # Open:   http://localhost:8080
 # Setup:  follow the onboarding wizard to connect Gmail or Thunderbird.
 #
-# Generate an encryption key with `openssl rand -base64 32` and set
-# EXPENSOR_SECRET_KEY in your shell or a .env file before starting.
+# The encryption key is created in the data volume on first start.
+# Existing installs that supplied EXPENSOR_SECRET_KEY must keep the same value.
 # Existing PostgreSQL deployments must continue with docker-compose.postgres.yml
 # to use their current postgres_data volume.
 
@@ -18,7 +18,7 @@ services:
     environment:
       EXPENSOR_DB_BACKEND: sqlite
       EXPENSOR_SQLITE_PATH: /app/data/expensor/expensor.db
-      EXPENSOR_SECRET_KEY: ${EXPENSOR_SECRET_KEY:?set EXPENSOR_SECRET_KEY with openssl rand -base64 32}
+      EXPENSOR_SECRET_KEY: ${EXPENSOR_SECRET_KEY:-}
       LOG_LEVEL: INFO
       # BASE_URL: http://localhost:8080
     volumes:

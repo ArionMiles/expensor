@@ -51,7 +51,7 @@ func Setup(ctx context.Context, cfg config.Observability) (SetupResult, error) {
 		return SetupResult{}, errors.B.Op("observability.setup").KindInvalidArgument().Textf("unsupported observability exporter %q", cfg.Exporter).Build()
 	}
 
-	res, err := newResource(cfg)
+	res, err := newResource()
 	if err != nil {
 		return SetupResult{}, err
 	}
@@ -97,11 +97,11 @@ func noopShutdown(context.Context) error {
 	return nil
 }
 
-func newResource(cfg config.Observability) (*resource.Resource, error) {
+func newResource() (*resource.Resource, error) {
 	res, err := resource.Merge(
 		resource.Default(),
-		resource.NewWithAttributes(
-			semconv.SchemaURL,
+		// Keep the SDK's schema when adding the application's service identity.
+		resource.NewSchemaless(
 			semconv.ServiceName(config.ServiceName),
 			semconv.ServiceVersion(config.Version),
 		),

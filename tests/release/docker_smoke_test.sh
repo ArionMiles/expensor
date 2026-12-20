@@ -8,14 +8,13 @@ suffix=$$
 container="expensor-release-smoke-$suffix"
 volume="expensor-release-smoke-$suffix"
 port=18082
-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+key_path=/app/data/expensor/secret.key
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true; docker volume rm "$volume" >/dev/null 2>&1 || true' EXIT HUP INT TERM
 
 start() {
   docker run --rm -d \
     --name "$container" \
     -p "127.0.0.1:$port:8080" \
-    -e EXPENSOR_SECRET_KEY="$key" \
     -e EXPENSOR_DB_BACKEND=sqlite \
     -e EXPENSOR_SQLITE_PATH=/app/data/expensor/expensor.db \
     -v "$volume:/app/data" \
@@ -39,7 +38,9 @@ case "$root_html" in *'<div id="root"></div>'*) ;; *) exit 1 ;; esac
 case "$nested_html" in *'<div id="root"></div>'*) ;; *) exit 1 ;; esac
 test "$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/assets/missing.js")" = 404
 docker exec "$container" test -s /app/data/expensor/expensor.db
+key_checksum=$(docker exec "$container" sha256sum "$key_path")
 docker stop "$container" >/dev/null
 
 start
 docker exec "$container" test -s /app/data/expensor/expensor.db
+test "$(docker exec "$container" sha256sum "$key_path")" = "$key_checksum"

@@ -200,7 +200,7 @@ type Observability struct {
 	Output       io.Writer  `toml:"-"`
 }
 
-// Load reads application configuration from a TOML file and environment variables.
+// Load reads application configuration and initializes the default encryption key when needed.
 func Load() (App, error) {
 	var cfg App
 	if err := applyDefaults(&cfg); err != nil {
@@ -214,7 +214,7 @@ func Load() (App, error) {
 	}
 	if cfg.Database.Backend == "" || cfg.Database.Backend == DatabaseBackendSQLite {
 		home, _ := os.UserHomeDir()
-		path, err := resolveSQLitePath(runtime.GOOS, home, os.Getenv("XDG_DATA_HOME"), cfg.Database.SQLite.Path)
+		path, err := resolveSQLitePath(runtime.GOOS, home, os.Getenv("XDG_DATA_HOME"), os.Getenv("LOCALAPPDATA"), cfg.Database.SQLite.Path)
 		if err != nil {
 			return App{}, err
 		}
@@ -236,12 +236,18 @@ func Load() (App, error) {
 	return cfg, nil
 }
 
-func resolveSQLitePath(goos, home, xdgDataHome, explicit string) (string, error) {
+func resolveSQLitePath(goos, home, xdgDataHome, localAppData, explicit string) (string, error) {
 	if strings.TrimSpace(explicit) != "" {
 		return filepath.Clean(explicit), nil
 	}
 	if goos == "linux" && strings.TrimSpace(xdgDataHome) != "" {
 		return filepath.Join(xdgDataHome, "expensor", "expensor.db"), nil
+	}
+	if goos == "windows" {
+		if strings.TrimSpace(localAppData) == "" {
+			return "", errors.B.Op("config.sqlite_path").KindInvalidArgument().Text("LOCALAPPDATA is required for the default SQLite path").Build()
+		}
+		return filepath.Join(localAppData, "Expensor", "expensor.db"), nil
 	}
 	if strings.TrimSpace(home) == "" {
 		return "", errors.B.Op("config.sqlite_path").KindInvalidArgument().Text("home directory is required for the default SQLite path").Build()
@@ -277,15 +283,24 @@ func configFilePath() (string, bool) {
 	if path, ok := os.LookupEnv("EXPENSOR_CONFIG_FILE"); ok {
 		return path, true
 	}
+	return defaultConfigFilePath(), false
+}
+
+func defaultConfigFilePath() string {
 	configHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME"))
+	if configHome == "" && runtime.GOOS == "windows" {
+		if localAppData := os.Getenv("LOCALAPPDATA"); localAppData != "" {
+			return filepath.Join(localAppData, "Expensor", "config.toml")
+		}
+	}
 	if configHome == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
-			return "", false
+			return ""
 		}
 		configHome = filepath.Join(home, ".config")
 	}
-	return filepath.Join(configHome, "expensor", "config.toml"), false
+	return filepath.Join(configHome, "expensor", "config.toml")
 }
 
 func applyEnvOverrides(cfg *App) error {
@@ -450,30 +465,42 @@ func configFieldName(field reflect.StructField) string {
 }
 
 func loadSecretKey(security *Security) error {
-	rawKey, hasRawKey := os.LookupEnv("EXPENSOR_SECRET_KEY")
+	const op = "config.security"
+	rawKey := os.Getenv("EXPENSOR_SECRET_KEY")
 	hasKeyFile := strings.TrimSpace(security.SecretKeyFile) != ""
-	if hasRawKey && hasKeyFile {
-		return errors.B.Op("config.security").KindInvalidArgument().Text("set exactly one of EXPENSOR_SECRET_KEY or EXPENSOR_SECRET_KEY_FILE").Build()
+	if rawKey != "" && hasKeyFile {
+		return errors.B.Op(op).KindInvalidArgument().Text("set only one of EXPENSOR_SECRET_KEY or EXPENSOR_SECRET_KEY_FILE").Build()
 	}
-	if !hasRawKey && !hasKeyFile {
-		return errors.B.Op("config.security").KindInvalidArgument().Text("set exactly one of EXPENSOR_SECRET_KEY or EXPENSOR_SECRET_KEY_FILE").Build()
-	}
-
 	encoded := rawKey
-	if hasKeyFile {
-		data, err := os.ReadFile(security.SecretKeyFile)
-		if err != nil {
-			return errors.B.Op("config.security").KindInvalidArgument().Text("reading EXPENSOR_SECRET_KEY_FILE").Err(err).Build()
+	if rawKey == "" {
+		keyPath := security.SecretKeyFile
+		if !hasKeyFile {
+			configPath, _ := configFilePath()
+			if strings.TrimSpace(configPath) == "" {
+				configPath = defaultConfigFilePath()
+			}
+			if strings.TrimSpace(configPath) == "" {
+				return errors.B.Op(op).KindInvalidArgument().Text("a configuration directory is required for the default encryption key").Build()
+			}
+			keyPath = filepath.Join(filepath.Dir(configPath), secretKeyFilename)
+			if err := ensureSecretKeyFile(keyPath); err != nil {
+				return errors.B.Op(op).Text("initializing the default encryption key file").Err(err).Build()
+			}
 		}
+		data, err := os.ReadFile(keyPath)
+		if err != nil {
+			return errors.B.Op(op).KindInvalidArgument().Text("reading the encryption key file").Err(err).Build()
+		}
+		security.SecretKeyFile = keyPath
 		encoded = string(data)
 	}
 
 	key, err := base64.StdEncoding.DecodeString(strings.TrimSpace(encoded))
 	if err != nil {
-		return errors.B.Op("config.security").KindInvalidArgument().Text("EXPENSOR_SECRET_KEY must be base64-encoded 32-byte key material").Build()
+		return errors.B.Op(op).KindInvalidArgument().Text("the encryption key must be base64-encoded 32-byte key material").Build()
 	}
 	if len(key) != 32 {
-		return errors.B.Op("config.security").KindInvalidArgument().Textf("EXPENSOR_SECRET_KEY decoded length is %d bytes, want 32", len(key)).Build()
+		return errors.B.Op(op).KindInvalidArgument().Textf("the encryption key decoded length is %d bytes, want 32", len(key)).Build()
 	}
 	security.SecretKey = key
 	return nil

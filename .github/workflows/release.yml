@@ -168,6 +168,8 @@ jobs:
           files: |
             dist/release/*
             install.sh
+            install.ps1
+          fail_on_unmatched_files: true
           draft: false
           prerelease: ${{ contains(needs.validate-version.outputs.version, '-') }}
         env:
@@ -188,3 +190,65 @@ jobs:
           - [Release Page](https://github.com/${{ github.repository }}/releases/tag/$VERSION)
           - [Docker Image](https://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }})
           EOF
+
+  publish-homebrew:
+    name: Update Homebrew Tap
+    needs: [validate-version, create-release]
+    if: ${{ github.repository == 'ArionMiles/expensor' && !contains(needs.validate-version.outputs.version, '-') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    concurrency:
+      group: publish-homebrew
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-release-artifacts
+          path: dist/release
+
+      - name: Check the latest stable release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.validate-version.outputs.version }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [ "$latest" = "$VERSION" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $VERSION because the latest stable release is $latest."
+          fi
+
+      - name: Publish Expensor formula
+        if: steps.latest.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
+          VERSION: ${{ needs.validate-version.outputs.version }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Set TAP_GITHUB_TOKEN with Contents write access to ArionMiles/homebrew-tap."
+            exit 1
+          fi
+          formula="$RUNNER_TEMP/expensor.rb"
+          scripts/release/homebrew.sh "$VERSION" "dist/release/expensor_${VERSION}_checksums.txt" > "$formula"
+          tap=ArionMiles/homebrew-tap
+          path=Formula/expensor.rb
+          sha=$(gh api "repos/$tap/git/trees/main?recursive=1" --jq ".tree[] | select(.path == \"$path\") | .sha")
+          if [ "$sha" = "$(git hash-object "$formula")" ]; then
+            exit 0
+          fi
+          previous=()
+          if [ -n "$sha" ]; then
+            previous=(-f "sha=$sha")
+          fi
+          gh api --method PUT "repos/$tap/contents/$path" \
+            -f branch=main \
+            -f "message=Update Expensor to $VERSION" \
+            -f "content=$(base64 -w 0 "$formula")" \
+            "${previous[@]}" --jq .commit.html_url

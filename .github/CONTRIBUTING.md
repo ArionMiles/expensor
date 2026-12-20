@@ -51,8 +51,10 @@ task fmt               # Format Go and frontend code
 task lint              # Lint Go and type-check frontend
 task lint:be:prod      # Strict Go lint used by CI
 task test              # Default backend and frontend tests
-task test:be           # Go tests
-task test:fe           # Frontend unit/component tests
+task test:be           # Go tests with coverage
+task test:be:cover     # Go tests and backend coverage floor
+task test:fe           # Frontend tests with coverage
+task test:fe:cover     # Frontend tests and frontend coverage floor
 task test:fe:e2e       # Mocked Playwright E2E tests
 
 task test:be:component # Black-box API component tests

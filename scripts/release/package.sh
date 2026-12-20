@@ -12,16 +12,20 @@ rm -rf "$output" "$ui"
 mkdir -p "$output" "$stage/bin"
 cp -R "$root/frontend/dist" "$ui"
 
-for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
+for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64 windows_arm64; do
   os=${target%_*}
   arch=${target#*_}
+  binary="expensor_$target"
+  if [ "$os" = windows ]; then
+    binary="$binary.exe"
+  fi
   (
     cd "$root/backend"
     CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build \
       -tags production \
       -trimpath \
       -ldflags="-s -w -X github.com/ArionMiles/expensor/backend/pkg/config.Version=$version" \
-      -o "$stage/bin/expensor_$target" \
+      -o "$stage/bin/$binary" \
       ./cmd/server
   )
 done
