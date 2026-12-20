@@ -23,7 +23,7 @@ RUN npm run build
 # --platform=$BUILDPLATFORM keeps the Go toolchain running natively on the build
 # host. Cross-compilation is handled purely via GOOS/GOARCH env vars below —
 # no QEMU required even when targeting linux/arm64.
-FROM --platform=$BUILDPLATFORM golang:1.26.9-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS backend-builder
 
 # Install build tooling needed by the Go toolchain.
 # This layer is cached as long as the base image doesn't change.
@@ -90,7 +90,8 @@ WORKDIR /app
 # Copy the Go binary
 COPY --from=backend-builder /build/backend/expensor /app/expensor
 
-# Prepare a private SQLite directory that is copied into new named volumes.
+# Store the default key and SQLite database in the persistent data mount.
+ENV XDG_CONFIG_HOME=/app/data
 RUN mkdir -p /app/data/expensor && \
     chmod 0700 /app/data/expensor && \
     chown -R expensor:expensor /app

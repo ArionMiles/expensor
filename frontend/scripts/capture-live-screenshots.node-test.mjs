@@ -22,7 +22,7 @@ describe('live screenshot workflow', () => {
     assert.match(script, /context\.request\.post\(`\$\{baseURL\}\/api\/session`/)
   })
 
-  it('captures dashboard screenshots in current-month mode and waits for the daemon status', async () => {
+  it('captures dashboard screenshots in current-month mode and waits for active scanning', async () => {
     const script = await readFile(
       path.join(rootDir, 'frontend', 'scripts', 'capture-live-screenshots.mjs'),
       'utf-8',
@@ -33,7 +33,7 @@ describe('live screenshot workflow', () => {
     assert.doesNotMatch(script, /summary=all_time/)
     assert.doesNotMatch(script, /expensor\.dashboard\.summaryMode/)
     assert.match(script, /context\.request\.post\(`\$\{baseURL\}\/api\/daemon\/start`/)
-    assert.match(script, /page\.getByText\('daemon running'\)/)
+    assert.match(script, /\.getByRole\('button', \{ name: 'scanning active', exact: true \}\)/)
   })
 
   it('keeps seeded screenshot transactions in the current month without calendar-month edits', async () => {
