@@ -10,6 +10,9 @@ for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
   printf '#!/bin/sh\nprintf "expensor %s\\n"\n' "$target" >"$tmp/input/expensor_$target"
   chmod 0755 "$tmp/input/expensor_$target"
 done
+for arch in amd64 arm64; do
+  printf 'binary-windows_%s\n' "$arch" >"$tmp/input/expensor_windows_$arch.exe"
+done
 go run "$root/scripts/release/archive.go" \
   -input "$tmp/input" -output "$tmp/releases" -version 1.2.3 \
   -config "$root/deploy/config.toml.example" -license "$root/LICENSE" -notice "$root/NOTICE"

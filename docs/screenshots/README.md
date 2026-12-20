@@ -38,6 +38,6 @@ signs in with the component admin fixture, and writes all four screenshot files.
 The seeded screenshot transactions are placed in the current month at seed time
 so the dashboard can use its default current-month view without calendar-month
 edits. The capture starts the seeded Thunderbird daemon and waits for the
-`daemon running` status before taking dashboard screenshots.
+`scanning active` status before taking dashboard screenshots.
 
 Keep screenshot data deterministic so screenshots can be regenerated when the UI changes. Use realistic merchant names and balanced distributions across categories, buckets, labels, banks, and source types so captures remain representative.

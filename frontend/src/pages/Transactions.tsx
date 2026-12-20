@@ -28,9 +28,9 @@ export function Transactions() {
   const { locale, t } = useI18n()
 
   // Local state for the raw search input (controlled input); debounced value syncs to URL.
-  const [inputValue, setInputValue] = useState(() => searchParams.get('q') ?? '')
+  const searchQuery = searchParams.get('q') ?? ''
+  const [inputValue, setInputValue] = useState(searchQuery)
   const debouncedSearch = useDebounce(inputValue, 300)
-  const isFirstRender = useRef(true)
   const { timezone: displayTimezone } = useDisplay()
 
   const parseCSVParam = (key: string) =>
@@ -123,12 +123,9 @@ export function Transactions() {
     )
   }, [searchParams, setSearchParams])
 
-  // Sync debounced search to URL (skip the initial mount to avoid a spurious write).
+  // Reset pagination only when the search query changes.
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
+    if (debouncedSearch === searchQuery) return
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -139,7 +136,7 @@ export function Transactions() {
       },
       { replace: true },
     )
-  }, [debouncedSearch, setSearchParams])
+  }, [debouncedSearch, searchQuery, setSearchParams])
 
   const { data: facets } = useFacets()
 
