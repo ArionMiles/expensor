@@ -19,12 +19,21 @@
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
   "prConcurrentLimit": 11,
+  "automerge": false,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": true,
   "vulnerabilityAlerts": {
     "enabled": true,
     "addLabels": ["security"],
     "prConcurrentLimit": 5
   },
   "packageRules": [
+    {
+      "description": "Automerge patch and minor updates after required checks pass",
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
     {
       "description": "Prepare and label Go module updates",
       "matchManagers": ["gomod"],
