@@ -1,8 +1,11 @@
-# Adding Language Support
+---
+title: Contribute translations
+description: Add a locale to Expensor and translate strings in the message catalog.
+---
 
 Expensor has a lightweight i18n foundation. English is the source locale, and translated strings are stored in the typed catalog at `frontend/src/i18n/messages.ts`.
 
-Only strings that have been moved into the catalog can be translated today. Page-specific copy may still be inline; move it into the catalog when touching that page. See [String Extraction Rules](string-extraction.md) for extraction boundaries.
+You can translate strings in the catalog. When updating a page with inline copy, use the [string extraction rules](/i18n/string-extraction) to decide what to move into the catalog.
 
 ## Add A Locale
 
@@ -13,7 +16,7 @@ Only strings that have been moved into the catalog can be translated today. Page
 5. Run `task lint:fe` to let TypeScript catch missing or extra keys.
 6. Run `task test:fe` to verify the frontend still renders.
 
-Example:
+Your catalog will look like this with a second locale.
 
 ```ts
 export const messages = {
@@ -42,7 +45,7 @@ Use complete messages for dynamic text. Do not concatenate translated fragments 
 
 ## Formatting
 
-Use helpers from `frontend/src/i18n/format.ts` for user-facing currency, dates, month labels, and counts:
+Use helpers from `frontend/src/i18n/format.ts` for user-facing currency, dates, month labels, and counts.
 
 ```ts
 formatCurrencyForLocale(amount, currency, locale)
@@ -51,13 +54,13 @@ formatNumberForLocale(count, locale)
 formatMonthForLocale(date, locale)
 ```
 
-Inside React components, read the active locale from `useI18n()`:
+Inside React components, read the active locale from `useI18n()`.
 
 ```tsx
 const { locale, t } = useI18n()
 ```
 
-The default app locale is currently `en`. Adding a new locale prepares the catalog; a separate UI/config change is needed to let users choose it at runtime.
+The default app locale is `en`. Adding a locale prepares its catalog. Letting users choose it at runtime requires a separate change to the UI and configuration.
 
 ## Review Checklist
 

@@ -14,6 +14,10 @@
         "pages": ["quick-start", "providers"]
       },
       {
+        "group": "Contribute",
+        "pages": ["adding-bank-support", "i18n/adding-translations", "i18n/string-extraction"]
+      },
+      {
         "group": "Run Expensor",
         "pages": ["configuration", "data-and-backups"]
       }
