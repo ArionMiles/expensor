@@ -429,6 +429,46 @@ describe('App auth routing', () => {
     expect(loginAttempts).toBe(0)
   }, 15_000)
 
+  it.each([
+    [
+      'trace ID',
+      'ab12cd34ef56ab12cd34ef56ab12cd34',
+      'body-request-id',
+      'ab12cd34ef56ab12cd34ef56ab12cd34',
+    ],
+    ['request ID from the body', undefined, 'body-request-id', 'body-request-id'],
+    ['request ID from the header', undefined, undefined, 'header-request-id'],
+  ])('copies the %s after a failed sign-in', async (_, traceID, bodyID, expected) => {
+    const user = userEvent.setup()
+    const copy = vi.spyOn(navigator.clipboard, 'writeText')
+    window.history.pushState({}, '', '/login')
+    server.use(
+      http.get('/api/bootstrap', () => HttpResponse.json({ required: false })),
+      http.post('/api/session', () =>
+        HttpResponse.json(
+          { message: 'invalid email or password', request_id: bodyID },
+          {
+            status: 401,
+            headers: {
+              'X-Request-ID': 'header-request-id',
+              ...(traceID && { 'X-Trace-ID': traceID }),
+            },
+          },
+        ),
+      ),
+    )
+
+    render(<App />)
+
+    await user.type(await screen.findByLabelText('Email', {}, routeWait), 'pilot@example.com')
+    await user.type(screen.getByLabelText('Password'), 'wrong password')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('invalid email or password')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Copy support ID' }))
+    expect(copy).toHaveBeenCalledWith(expected)
+    expect(await screen.findByRole('status')).toHaveTextContent('Copied!')
+  })
+
   it('sends fresh instances to first-admin bootstrap before private routes', async () => {
     window.history.pushState({}, '', '/')
     server.use(http.get('/api/bootstrap', () => HttpResponse.json({ required: true })))

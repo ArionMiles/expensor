@@ -88,6 +88,7 @@ After installing with any method, open [http://localhost:8080](http://localhost:
 - [Email providers](docs/providers.md) covers Gmail and Thunderbird setup.
 - [Configuration](docs/configuration.md) covers deployment settings and environment variables.
 - [Data and backups](docs/data-and-backups.md) covers database paths, backups, and encryption keys.
+- [Telemetry](docs/telemetry.md) covers exporting traces, metrics, and logs for troubleshooting.
 
 ## Features
 

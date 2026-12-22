@@ -50,7 +50,9 @@ See [Data and backups](/data-and-backups) for platform paths and how to preserve
 | --- | --- |
 | `LOG_LEVEL` | Minimum application log level. Use `DEBUG`, `INFO`, `WARN`, or `ERROR`. Defaults to `INFO`. |
 | `LOG_JSON` | Set to `true` for structured JSON logs. Defaults to `false`. |
-| `EXPENSOR_OBSERVABILITY_ENABLED` | Enable OpenTelemetry traces and metrics. Defaults to `false`. |
+| `EXPENSOR_OBSERVABILITY_ENABLED` | Enable OpenTelemetry export for traces, metrics, and logs. Defaults to `false`. |
 | `EXPENSOR_OBSERVABILITY_EXPORTER` | Exporter. Use `none` or `otlp`. Defaults to `none`. |
-| `EXPENSOR_OBSERVABILITY_OTLP_ENDPOINT` | OTLP gRPC collector endpoint. |
-| `EXPENSOR_OBSERVABILITY_OTLP_INSECURE` | Set to `true` for an insecure OTLP gRPC connection. |
+| `EXPENSOR_OBSERVABILITY_OTLP_ENDPOINT` | OTLP/HTTP base URL. Required when OTLP export is enabled. |
+| `EXPENSOR_OBSERVABILITY_GRAFANA_TOKEN` | Grafana Cloud ingest token. Overrides `observability.grafana.token` in TOML. |
+
+Follow [Enable telemetry](/telemetry) to configure Grafana Cloud or a local collector and verify the export.

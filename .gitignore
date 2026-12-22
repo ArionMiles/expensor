@@ -50,6 +50,7 @@ llm-output-files/
 
 # Local dev environment overrides
 tests/.env
+tests/config.dev.local.toml
 
 # Git worktrees
 .worktrees/

@@ -6,6 +6,7 @@ import {
   useTransactions,
 } from '@/api/queries'
 import type { TransactionFilters } from '@/api/types'
+import { ApiErrorMessage } from '@/components/ApiErrorMessage'
 import { Pagination } from '@/components/Pagination'
 import { useDisplay } from '@/contexts/DisplayContext'
 import { useTooltip } from '@/hooks/useTooltip'
@@ -438,7 +439,7 @@ export function Transactions() {
 
       {error && (
         <div className="mb-4 rounded-lg border border-destructive p-4 text-xs text-destructive">
-          {error instanceof Error ? error.message : 'Failed to load transactions'}
+          <ApiErrorMessage error={error} fallback="Failed to load transactions" />
         </div>
       )}
 

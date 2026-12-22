@@ -18,6 +18,7 @@ import {
 } from '@/api/queries'
 import type { AvatarKey } from '@/api/types'
 import { avatarByKey, avatarCatalog } from '@/assets/avatars'
+import { ApiErrorMessage } from '@/components/ApiErrorMessage'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages'
 import { cn } from '@/lib/utils'
@@ -360,7 +361,11 @@ export function LoginPage() {
           value={password}
           onChange={setPassword}
         />
-        <ErrorText error={login.error} />
+        {login.error && (
+          <div className="text-sm text-destructive">
+            <ApiErrorMessage error={login.error} fallback={t('auth.error.requestFailed')} />
+          </div>
+        )}
         <button
           type="submit"
           disabled={login.isPending}

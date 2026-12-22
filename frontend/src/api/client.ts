@@ -83,9 +83,14 @@ export class ApiError extends Error {
     message: string,
     readonly requestID: string,
     readonly validationErrors: ValidationError[] = [],
+    readonly traceID?: string,
   ) {
     super(message)
     this.name = 'ApiError'
+  }
+
+  get supportID() {
+    return this.traceID || this.requestID
   }
 }
 
@@ -102,7 +107,15 @@ apiClient.interceptors.response.use(
             }
           | undefined
         const message = data?.message ?? `Server error: ${error.response.status}`
-        throw new ApiError(message, data?.request_id ?? '', data?.validation_errors)
+        const headers = error.response.headers
+        const requestID = headers?.['x-request-id']
+        const traceID = headers?.['x-trace-id']
+        throw new ApiError(
+          message,
+          data?.request_id || (typeof requestID === 'string' ? requestID : ''),
+          data?.validation_errors,
+          typeof traceID === 'string' ? traceID : undefined,
+        )
       } else if (error.request) {
         throw new Error('No response from server. Is the backend running?')
       } else {

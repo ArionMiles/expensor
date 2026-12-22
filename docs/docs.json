@@ -15,7 +15,7 @@
       },
       {
         "group": "Run Expensor",
-        "pages": ["configuration", "data-and-backups"]
+        "pages": ["configuration", "data-and-backups", "telemetry"]
       }
     ]
   },
