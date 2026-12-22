@@ -33,7 +33,6 @@ setup_token_ttl = "24h"
 [observability]
 enabled = true
 exporter = "otlp"
-otlp_endpoint = "localhost:4317"
-otlp_insecure = true
+otlp_endpoint = "http://localhost:4318"
 log_level = "INFO"
 log_json = false

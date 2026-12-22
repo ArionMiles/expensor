@@ -51,7 +51,7 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: If applicable, add logs or error messages
+      description: If applicable, add logs or error messages. Use the [telemetry setup guide](https://github.com/ArionMiles/expensor/blob/main/docs/telemetry.md) if you need to collect more detail.
       placeholder: Paste logs here...
       render: shell
 

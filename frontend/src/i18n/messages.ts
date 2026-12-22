@@ -41,6 +41,9 @@ export const messages = {
     'sidebar.diagnosticsCount': '{count} open diagnostics',
     'sidebar.diagnosticsCount.one': '1 open diagnostic',
     'auth.error.requestFailed': 'Request failed',
+    'apiError.copySupportID': 'Copy support ID',
+    'apiError.copied': 'Copied!',
+    'apiError.copyFailed': 'Could not copy support ID',
     'auth.surface.eyebrow': 'First run setup',
     'auth.surface.title': 'Set up Expensor',
     'auth.surface.summary':

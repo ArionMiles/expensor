@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -196,8 +198,14 @@ type Observability struct {
 	Enabled      bool       `toml:"enabled" env:"EXPENSOR_OBSERVABILITY_ENABLED"`
 	Exporter     string     `toml:"exporter" env:"EXPENSOR_OBSERVABILITY_EXPORTER" default:"none" validate:"oneof=none otlp"`
 	OTLPEndpoint string     `toml:"otlp_endpoint" env:"EXPENSOR_OBSERVABILITY_OTLP_ENDPOINT"`
-	OTLPInsecure bool       `toml:"otlp_insecure" env:"EXPENSOR_OBSERVABILITY_OTLP_INSECURE"`
 	Output       io.Writer  `toml:"-"`
+	Grafana      Grafana    `toml:"grafana"`
+}
+
+// Grafana provides Basic Auth credentials for the configured OTLP/HTTP destination.
+type Grafana struct {
+	InstanceID string `toml:"instance_id"`
+	Token      string `toml:"token" env:"EXPENSOR_OBSERVABILITY_GRAFANA_TOKEN"`
 }
 
 // Load reads application configuration and initializes the default encryption key when needed.
@@ -423,6 +431,36 @@ func validate(cfg *App) error {
 	}
 	if cfg.Scheduler.BaseRetryDelay > cfg.Scheduler.MaxRetryDelay {
 		return errors.B.KindInvalidArgument().Text("EXPENSOR_SCHEDULER_BASE_RETRY_DELAY must not exceed EXPENSOR_SCHEDULER_MAX_RETRY_DELAY").Build()
+	}
+	return validateObservability(cfg.Observability)
+}
+
+func validateObservability(cfg Observability) error {
+	if !cfg.Enabled || cfg.Exporter != "otlp" {
+		return nil
+	}
+
+	invalid := errors.B.Op("config.validate").KindInvalidArgument()
+	if strings.TrimSpace(cfg.OTLPEndpoint) == "" {
+		return invalid.Text("observability.otlp_endpoint is required when OTLP export is enabled").Build()
+	}
+	endpoint, err := url.Parse(cfg.OTLPEndpoint)
+	if err != nil || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || endpoint.Hostname() == "" ||
+		endpoint.User != nil || endpoint.ForceQuery || endpoint.RawQuery != "" || strings.Contains(cfg.OTLPEndpoint, "#") {
+		return invalid.Text("observability.otlp_endpoint must be an HTTP or HTTPS OTLP base URL without credentials, query, or fragment").Build()
+	}
+	if cfg.Grafana.InstanceID == "" {
+		return nil
+	}
+	if strings.TrimSpace(cfg.Grafana.InstanceID) == "" {
+		return invalid.Text("observability.grafana.instance_id is required").Build()
+	}
+	if strings.TrimSpace(cfg.Grafana.Token) == "" {
+		return invalid.Text("observability.grafana.token is required. Export EXPENSOR_OBSERVABILITY_GRAFANA_TOKEN or set token in TOML").Build()
+	}
+	loopback := endpoint.Hostname() == "localhost" || net.ParseIP(endpoint.Hostname()).IsLoopback()
+	if endpoint.Scheme != "https" && !loopback {
+		return invalid.Text("observability.otlp_endpoint must use HTTPS outside loopback when Grafana credentials are configured").Build()
 	}
 	return nil
 }

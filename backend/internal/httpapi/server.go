@@ -11,8 +11,6 @@ import (
 	"path"
 	"strings"
 	"time"
-
-	"github.com/ArionMiles/expensor/backend/internal/observability"
 )
 
 // Server wraps the HTTP server and its dependencies.
@@ -32,9 +30,8 @@ func NewServer(port int, handlers *Handlers, staticDir string, logger *slog.Logg
 		applicationHandler = apiAndUIHandler(applicationHandler, spaHandler(ui))
 	}
 
-	scope := observability.NewScope(logger, "github.com/ArionMiles/expensor/backend/internal/httpapi")
 	protectedMux := authMiddleware(handlers, applicationHandler)
-	chain := requestIDMiddleware(corsMiddleware(observabilityMiddleware(scope, loggingMiddleware(logger, recoveryMiddleware(logger, protectedMux)))))
+	chain := requestIDMiddleware(observabilityMiddleware(logger, apiMux, corsMiddleware(recoveryMiddleware(logger, protectedMux))))
 
 	return &Server{
 		httpServer: &http.Server{

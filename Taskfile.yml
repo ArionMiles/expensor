@@ -493,7 +493,7 @@ tasks:
 
   run:
     summary: Start the backend server with local dev environment.
-    desc: Starts the backend with tests/config.dev.toml. Local tasks use PostgreSQL explicitly; production defaults to SQLite.
+    desc: Starts the backend with the development TOML config. Local tasks use PostgreSQL explicitly; production defaults to SQLite.
     cmds:
       - task: run:backend
 
@@ -503,10 +503,19 @@ tasks:
       DEV_DB_BACKEND: '{{default "postgres" .DB_BACKEND}}'
       VERSION: '{{default "dev" .VERSION}}'
     env:
-      EXPENSOR_CONFIG_FILE: "{{.ROOT_DIR}}/tests/config.dev.toml"
+      EXPENSOR_DEV_CONFIG_FILE: "{{.ROOT_DIR}}/tests/config.dev.toml"
       EXPENSOR_DB_BACKEND: "{{.DEV_DB_BACKEND}}"
       EXPENSOR_SECRET_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-    cmd: go run -ldflags="-X github.com/ArionMiles/expensor/backend/pkg/config.Version={{.VERSION}}" ./cmd/server
+    cmd: |
+      if [ -z "${EXPENSOR_CONFIG_FILE:-}" ]; then
+        EXPENSOR_CONFIG_FILE="$EXPENSOR_DEV_CONFIG_FILE"
+        local_config="${EXPENSOR_DEV_CONFIG_FILE%.toml}.local.toml"
+        if [ -f "$local_config" ]; then
+          EXPENSOR_CONFIG_FILE="$local_config"
+        fi
+      fi
+      export EXPENSOR_CONFIG_FILE
+      go run -ldflags="-X github.com/ArionMiles/expensor/backend/pkg/config.Version={{.VERSION}}" ./cmd/server
 
   frontend:install:
     summary: Install frontend npm dependencies (skipped if node_modules already exists).
@@ -534,7 +543,7 @@ tasks:
     summary: Start local dev containers, backend, and frontend.
     desc: >-
       Ensures the local dev containers are running (idempotent), waits for
-      postgres to be healthy, starts the backend with tests/config.dev.toml, waits
+      postgres to be healthy, starts the backend with the development TOML config, waits
       for /api/health, then starts the Vite dev server. Observability UIs are
       available at Jaeger traces: http://localhost:16686 and Prometheus metrics:
       http://localhost:9090. Kills the backend when the frontend exits. Pass

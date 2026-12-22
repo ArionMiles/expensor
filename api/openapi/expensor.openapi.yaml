@@ -1677,7 +1677,9 @@ definitions:
     type: object
 info:
   contact: {}
-  description: This is the generated API contract for the Expensor backend.
+  description: |-
+    This is the generated API contract for the Expensor backend.
+    All API responses include an X-Trace-ID header when the server span has a valid trace context.
   title: Expensor API
   version: dev
 paths:
@@ -4986,6 +4988,10 @@ paths:
             $ref: '#/definitions/httpapi.TransactionsListResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/httpapi.ErrorResponse'
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/httpapi.ErrorResponse'
         "422":
