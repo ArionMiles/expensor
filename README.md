@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> ·
-  <a href="docs/quick-start.md">Documentation</a> ·
+  <a href="https://expensor.kanishk.io/">Documentation</a> ·
   <a href="https://kanishk.io/posts/expensor/">Read the Blog Post</a> ·
   <a href="https://github.com/ArionMiles/expensor/releases">Releases</a>
 </p>
@@ -83,6 +83,8 @@ See the [PostgreSQL setup](docs/quick-start.md#with-postgresql) if you need a se
 After installing with any method, open [http://localhost:8080](http://localhost:8080) and follow the onboarding wizard to connect Gmail or Thunderbird.
 
 ## Documentation
+
+Visit the [Expensor documentation site](https://expensor.kanishk.io/) or browse the guides in this repository.
 
 - [Quick Start](docs/quick-start.md) covers installation, upgrades, and onboarding.
 - [Email providers](docs/providers.md) covers Gmail and Thunderbird setup.
