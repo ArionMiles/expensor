@@ -1,0 +1,28 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Expensor",
+  "colors": {
+    "primary": "#2B8E94",
+    "light": "#63BBC2",
+    "dark": "#173847"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": ["quick-start", "providers"]
+      },
+      {
+        "group": "Run Expensor",
+        "pages": ["configuration", "data-and-backups"]
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/quick-start"
+    }
+  ]
+}
