@@ -164,40 +164,7 @@ Bug reports should include clear reproduction steps, expected behavior, actual b
 
 ## Adding Bank Support
 
-Use the Rule editor to create or fix extraction rules. It gives you a live workbench for sample emails and exports the files needed for a contribution.
-
-1. Create an issue using the Bank Support template.
-2. Provide a redacted sample email in the issue.
-3. In Expensor, open **Rules → New Rule**. If the email already appears in Diagnostics, use its fix action to open the Rule editor with the sample preloaded.
-4. Fill the rule details in the editor: exact sender email addresses, subject text, source type, bank, and extraction fields.
-5. Add at least one redacted sample email in the workbench and fill the expected amount, merchant, and currency.
-6. Click **Save Rule** and choose **Export & Continue** when the contribution prompt appears.
-7. Fork the repository, create a branch, add the exported files as described below, and submit a pull request.
-
-`backend/internal/catalog/content/rules.json` is the source of truth for contributed bundled rules. Backend-owned content lives under `backend/internal/catalog/content/`; frontend-owned assets live under `frontend/content/`.
-
-The export downloads one contribution zip file containing:
-
-- `<rule-name>.rule.json`: copy its rule entry into the `rules` array in `backend/internal/catalog/content/rules.json`. If it includes a new source type or bank, copy that value into the matching `presets.source_types` or `presets.banks` list too.
-- One `<bank>_<source-type>_<case>.rule.fixture` file per populated workbench sample: copy these files into `tests/data/rule-emails`.
-
-Rule email fixtures are self-contained `.rule.fixture` files with YAML front matter and the raw email body below the closing `---`. They must not duplicate regexes from `rules.json`. The test runner automatically discovers fixtures under `tests/data/rule-emails`, loads the named rule from the real rules document, and asserts sender/subject matching plus amount, merchant, and currency extraction.
-
-Use one email per fixture file. Fixture filenames must follow `<bank>_<source-type>_<case>.rule.fixture`, with lowercase slug segments such as `hdfc_credit-card_classic-spend.rule.fixture`. Keep fixture emails redacted but realistic enough for the exported rule to match.
-
-```yaml
----
-rule: HDFC Credit Card
-sender: alerts@hdfcbank.net
-subject: "Alert : Update on your HDFC Bank Credit Card"
-expected:
-  amount: 999.00
-  merchant: SWIGGY
-  currency: INR
----
-Dear Customer,
-Rs.999.00 spent at SWIGGY on your HDFC Credit Card on 12-Apr-2026.
-```
+See [Adding bank support](https://expensor.kanishk.io/adding-bank-support) to request support or contribute an extraction rule.
 
 ## Getting Help
 
