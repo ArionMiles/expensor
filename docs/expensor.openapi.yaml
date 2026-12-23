@@ -6034,4 +6034,4 @@ paths:
       tags:
         - Bootstrap
 servers:
-  - url: /api
+  - url: http://localhost:8080/api

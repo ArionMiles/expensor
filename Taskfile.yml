@@ -440,9 +440,11 @@ tasks:
       trap 'rm -rf "$spec_dir"' EXIT
       go run github.com/swaggo/swag/v2/cmd/swag@v2.0.0-rc6 init --v3.1 -g openapi.go -d ./internal/httpapi --output "$spec_dir" --outputTypes yaml
       # Swaggo still emits the Swagger nullable extension for annotated fields.
+      # Mintlify needs an absolute URL for request examples. The contract runner supplies its own URL.
       go run github.com/mikefarah/yq/v4@v4.55.1 -i '
-        (.. | select(tag == "!!map" and .["x-nullable"] == true and (.type | tag == "!!str"))) |=
-        (.type = [.type, "null"] | del(.["x-nullable"]))
+        ((.. | select(tag == "!!map" and .["x-nullable"] == true and (.type | tag == "!!str"))) |=
+        (.type = [.type, "null"] | del(.["x-nullable"]))) |
+        (.servers[0].url |= ("http://localhost:8080" + .))
       ' "$spec_dir/swagger.yaml"
       mv -f "$spec_dir/swagger.yaml" ../docs/expensor.openapi.yaml
 
