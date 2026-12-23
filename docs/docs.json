@@ -2,10 +2,35 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Expensor",
+  "description": "Personal finance tracker that extracts expenses from Gmail and Thunderbird.",
+  "seo": {
+    "indexing": "navigable",
+    "metatags": {
+      "og:site_name": "Expensor",
+      "twitter:card": "summary",
+      "twitter:site": "@kanishkio"
+    },
+    "organization": {
+      "sameAs": ["https://x.com/kanishkio", "https://github.com/ArionMiles"]
+    }
+  },
   "colors": {
-    "primary": "#2B8E94",
-    "light": "#63BBC2",
-    "dark": "#173847"
+    "primary": "#2563EB",
+    "light": "#3B82F6",
+    "dark": "#1D4ED8"
+  },
+  "logo": "/branding/expensor-logo.svg",
+  "favicon": "/branding/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/ArionMiles/expensor"
+    }
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/kanishkio"
+    }
   },
   "navigation": {
     "groups": [
@@ -20,8 +45,17 @@
       {
         "group": "Run Expensor",
         "pages": ["configuration", "data-and-backups"]
+      },
+      {
+        "group": "API Reference",
+        "openapi": "expensor.openapi.yaml"
       }
     ]
+  },
+  "api": {
+    "playground": {
+      "display": "simple"
+    }
   },
   "redirects": [
     {

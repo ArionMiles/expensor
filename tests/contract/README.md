@@ -6,7 +6,7 @@ This suite runs the official Schemathesis container against the generated OpenAP
 
 - request/response conformance for selected OpenAPI-covered routes
 - status code, content type, response schema, and server-error checks
-- drift between `api/openapi/expensor.openapi.yaml` and the running backend
+- drift between `docs/expensor.openapi.yaml` and the running backend
 
 ## Initial scope
 

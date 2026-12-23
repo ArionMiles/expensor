@@ -405,29 +405,32 @@ tasks:
         .
 
   openapi:generate:
-    summary: Generate the committed OpenAPI baseline for the backend.
+    summary: Generate the OpenAPI 3.1 specification used by Mintlify and the contract suite.
     desc: >-
-      Runs the pinned Swaggo v1.16.4 generator from backend/ against the HTTP
-      package, writes YAML into api/openapi, and renames
-      the generated swagger.yaml artifact to api/openapi/expensor.openapi.yaml.
-      Re-run whenever OpenAPI annotations or route shapes change.
+      Generates docs/expensor.openapi.yaml directly from the backend annotations
+      with Swaggo v2.0.0-rc6. Re-run whenever OpenAPI annotations or route shapes change.
     dir: backend
     cmd: |
-      mkdir -p ../api/openapi
-      go run github.com/swaggo/swag/cmd/swag@v1.16.4 init -g openapi.go -d ./internal/httpapi --output ../api/openapi --outputTypes yaml
-      mv -f ../api/openapi/swagger.yaml ../api/openapi/expensor.openapi.yaml
+      set -e
+      spec_dir=$(mktemp -d)
+      trap 'rm -rf "$spec_dir"' EXIT
+      go run github.com/swaggo/swag/v2/cmd/swag@v2.0.0-rc6 init --v3.1 -g openapi.go -d ./internal/httpapi --output "$spec_dir" --outputTypes yaml
+      # Swaggo still emits the Swagger nullable extension for annotated fields.
+      go run github.com/mikefarah/yq/v4@v4.55.1 -i '
+        (.. | select(tag == "!!map" and .["x-nullable"] == true and (.type | tag == "!!str"))) |=
+        (.type = [.type, "null"] | del(.["x-nullable"]))
+      ' "$spec_dir/swagger.yaml"
+      mv -f "$spec_dir/swagger.yaml" ../docs/expensor.openapi.yaml
 
   openapi:check:
-    summary: Regenerate the OpenAPI baseline and fail if the committed artifact drifts.
+    summary: Regenerate the OpenAPI specification and fail if the committed artifact drifts.
     desc: >-
-      Rebuilds api/openapi/expensor.openapi.yaml with the pinned Swaggo v1.16.4
-      workflow, verifies the artifact is tracked by git, and then exits
-      non-zero if git diff reports any drift. Intended for contributor
-      verification and CI guardrails.
+      Rebuilds docs/expensor.openapi.yaml, verifies that Git tracks it, and
+      exits non-zero if the generated file differs from the index.
     cmds:
       - task: openapi:generate
-      - git ls-files --error-unmatch api/openapi/expensor.openapi.yaml
-      - git diff --exit-code -- api/openapi/expensor.openapi.yaml
+      - git ls-files --error-unmatch docs/expensor.openapi.yaml
+      - git diff --exit-code -- docs/expensor.openapi.yaml
 
   build:docker:
     summary: Build Docker image locally.
