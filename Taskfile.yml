@@ -404,6 +404,30 @@ tasks:
         --output type=local,dest="{{.ROOT_DIR}}/dist/release" \
         .
 
+  docs:branding:sync:
+    desc: Sync the Mintlify logo and favicon from frontend/public/brand.
+    cmd: |
+      set -e
+      mkdir -p docs/branding
+      for asset in expensor-logo.svg favicon.svg; do
+        destination="docs/branding/$asset"
+        if [ -L "$destination" ]; then
+          rm "$destination"
+        fi
+        cp "frontend/public/brand/$asset" "$destination"
+      done
+
+  docs:branding:check:
+    desc: Verify that Mintlify branding files match the frontend originals.
+    cmd: |
+      for asset in expensor-logo.svg favicon.svg; do
+        destination="docs/branding/$asset"
+        if [ -L "$destination" ] || ! cmp -s "frontend/public/brand/$asset" "$destination"; then
+          echo "Run task docs:branding:sync to refresh $destination." >&2
+          exit 1
+        fi
+      done
+
   openapi:generate:
     summary: Generate the OpenAPI 3.1 specification used by Mintlify and the contract suite.
     desc: >-

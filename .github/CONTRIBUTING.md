@@ -73,6 +73,8 @@ Run `task --list-all` to see the full command list.
 
 Regenerate [the OpenAPI spec](../docs/expensor.openapi.yaml) when backend route annotations or API shapes change.
 
+When updating the logo or favicon in `frontend/public/brand/`, run `task docs:branding:sync` and commit the generated files in `docs/branding/` so Mintlify can publish them.
+
 PostgreSQL-backed tests use Docker. SQLite tests run without PostgreSQL. Run the relevant store, component, contract, or backend target when changing storage, migrations, ingestion, API behavior, or OpenAPI annotations.
 
 ## Testing

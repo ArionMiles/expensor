@@ -10,6 +10,7 @@ on:
       - '!AGENTS.md'
       - '!backend/README.md'
       - '!docs/**'
+      - 'docs/branding/**'
       - 'docs/expensor.openapi.yaml'
       - '!frontend/README.md'
       - '!tests/component/README.md'
@@ -25,6 +26,7 @@ on:
       - '!AGENTS.md'
       - '!backend/README.md'
       - '!docs/**'
+      - 'docs/branding/**'
       - 'docs/expensor.openapi.yaml'
       - '!frontend/README.md'
       - '!tests/component/README.md'
@@ -293,6 +295,9 @@ jobs:
 
       - name: Verify committed OpenAPI artifact
         run: task openapi:check
+
+      - name: Verify committed Mintlify branding files
+        run: task docs:branding:check
 
   test-release:
     name: Test (release packaging)
