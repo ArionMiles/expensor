@@ -71,7 +71,7 @@ services:
     volumes:
       - ../..:/workspace
     environment:
-      CONTRACT_SCHEMA: /workspace/api/openapi/expensor.openapi.yaml
+      CONTRACT_SCHEMA: /workspace/docs/expensor.openapi.yaml
       CONTRACT_BASE_URL: http://backend:8080/api
       CONTRACT_ARTIFACTS: /workspace/tests/contract/artifacts
     entrypoint:

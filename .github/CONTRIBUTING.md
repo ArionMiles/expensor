@@ -59,6 +59,7 @@ task test:fe:e2e       # Mocked Playwright E2E tests
 
 task test:be:component # Black-box API component tests
 task test:be:contract  # OpenAPI contract tests
+task openapi:generate  # Generate the OpenAPI 3.1 spec used by Mintlify and contract tests
 task openapi:check     # Regenerate OpenAPI and fail on artifact drift
 
 task build:binary      # Build optimized binary -> bin/expensor
@@ -69,6 +70,8 @@ task secrets:generate  # Generate a base64-encoded 32-byte encryption key
 ```
 
 Run `task --list-all` to see the full command list.
+
+Regenerate [the OpenAPI spec](../docs/expensor.openapi.yaml) when backend route annotations or API shapes change.
 
 PostgreSQL-backed tests use Docker. SQLite tests run without PostgreSQL. Run the relevant store, component, contract, or backend target when changing storage, migrations, ingestion, API behavior, or OpenAPI annotations.
 

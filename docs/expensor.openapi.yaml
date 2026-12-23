@@ -1,0 +1,6037 @@
+components:
+  schemas:
+    httpapi.AdminLoggingSettingsPatchRequest:
+      properties:
+        level:
+          enum:
+            - debug
+            - info
+            - warn
+            - error
+          example: debug
+          type: string
+      required:
+        - level
+      type: object
+    httpapi.AdminLoggingSettingsResponse:
+      properties:
+        level:
+          enum:
+            - debug
+            - info
+            - warn
+            - error
+          example: info
+          type: string
+      type: object
+    httpapi.AdminScanningSettingsPatchRequest:
+      properties:
+        max_concurrent_scans:
+          example: 4
+          maximum: 64
+          minimum: 1
+          type: integer
+      type: object
+    httpapi.AdminScanningSettingsResponse:
+      properties:
+        max_concurrent_scans:
+          example: 4
+          type: integer
+        updated_at:
+          type: string
+      type: object
+    httpapi.AppliedCountResponse:
+      properties:
+        applied:
+          type: integer
+      type: object
+    httpapi.AuthExchangeRequest:
+      properties:
+        url:
+          example: http://localhost:8080/api/auth/callback?state=state&code=code
+          type: string
+      required:
+        - url
+      type: object
+    httpapi.AuthExchangeResponse:
+      properties:
+        status:
+          example: authorized
+          type: string
+      type: object
+    httpapi.AuthStartResponse:
+      properties:
+        redirect_uri:
+          example: http://localhost:8080/api/auth/callback
+          type: string
+        url:
+          example: https://accounts.google.com/o/oauth2/auth
+          type: string
+      type: object
+    httpapi.AuthStatusResponse:
+      properties:
+        auth_state:
+          example: connected
+          type: string
+        auth_type:
+          example: config
+          type: string
+        authenticated:
+          type: boolean
+        expiry:
+          type:
+            - string
+            - "null"
+      type: object
+    httpapi.BankColorResponse:
+      properties:
+        color:
+          example: '#2563eb'
+          type: string
+        fragment:
+          example: hdfc
+          type: string
+        name:
+          example: HDFC Bank
+          type: string
+      type: object
+    httpapi.BucketResponse:
+      properties:
+        description:
+          example: Essential spending
+          type: string
+        is_default:
+          type: boolean
+        name:
+          example: Needs
+          type: string
+      type: object
+    httpapi.CategorizeMerchantRequest:
+      properties:
+        bucket:
+          example: Wants
+          type: string
+        category:
+          example: Food & Dining
+          type: string
+        merchant:
+          example: Swiggy
+          type: string
+      required:
+        - merchant
+      type: object
+    httpapi.CategorizeMerchantResponse:
+      properties:
+        updated:
+          type: integer
+      type: object
+    httpapi.CategoryMonthlyEntryResponse:
+      properties:
+        current:
+          example: 1200.5
+          type: number
+        prior:
+          example: 950.25
+          type: number
+      type: object
+    httpapi.CategoryResponse:
+      properties:
+        description:
+          example: Restaurants and groceries
+          type: string
+        is_default:
+          type: boolean
+        name:
+          example: Food
+          type: string
+      type: object
+    httpapi.ChartDataResponse:
+      properties:
+        by_bank:
+          additionalProperties:
+            type: number
+          type: object
+        by_bucket:
+          additionalProperties:
+            type: number
+          type: object
+        by_category:
+          additionalProperties:
+            type: number
+          type: object
+        by_category_monthly:
+          additionalProperties:
+            $ref: '#/components/schemas/httpapi.CategoryMonthlyEntryResponse'
+          type: object
+        by_label:
+          additionalProperties:
+            type: number
+          type: object
+        by_source:
+          additionalProperties:
+            type: number
+          type: object
+        by_source_type:
+          additionalProperties:
+            type: number
+          type: object
+        daily_spend:
+          items:
+            $ref: '#/components/schemas/httpapi.TimeBucketResponse'
+          type: array
+          uniqueItems: false
+        monthly_spend:
+          items:
+            $ref: '#/components/schemas/httpapi.TimeBucketResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.CommunitySyncSettingsPatchRequest:
+      properties:
+        automatic_sync_enabled:
+          example: false
+          type: boolean
+      type: object
+    httpapi.CommunitySyncSettingsResponse:
+      properties:
+        automatic_sync_enabled:
+          example: true
+          type: boolean
+      type: object
+    httpapi.ConfigFieldResponse:
+      properties:
+        depends_on:
+          example: profilePath
+          type: string
+        help:
+          example: Path to the Thunderbird profile
+          type: string
+        label:
+          example: Profile path
+          type: string
+        name:
+          example: profilePath
+          type: string
+        required:
+          type: boolean
+        type:
+          example: text
+          type: string
+      type: object
+    httpapi.CreateBucketRequest:
+      properties:
+        description:
+          example: Contract bucket
+          type: string
+        name:
+          example: ContractBucket
+          type: string
+      required:
+        - name
+      type: object
+    httpapi.CreateCategoryRequest:
+      properties:
+        description:
+          example: Contract category
+          type: string
+        name:
+          example: ContractCategory
+          type: string
+      required:
+        - name
+      type: object
+    httpapi.CreateLabelRequest:
+      properties:
+        color:
+          example: '#f59e0b'
+          type: string
+        name:
+          example: ContractLabel
+          type: string
+      required:
+        - name
+      type: object
+    httpapi.CredentialsStatusResponse:
+      properties:
+        exists:
+          type: boolean
+      type: object
+    httpapi.DaemonReaderRequest:
+      properties:
+        reader:
+          example: thunderbird
+          type: string
+      required:
+        - reader
+      type: object
+    httpapi.DaemonStatus:
+      properties:
+        last_error:
+          type: string
+        running:
+          type: boolean
+        started_at:
+          type: string
+      type: object
+    httpapi.DailyBucketResponse:
+      properties:
+        amount:
+          example: 249.5
+          type: number
+        count:
+          example: 3
+          type: integer
+        date:
+          type: string
+      type: object
+    httpapi.DashboardDataResponse:
+      properties:
+        all_time:
+          $ref: '#/components/schemas/httpapi.DashboardSectionResponse'
+        current_month:
+          $ref: '#/components/schemas/httpapi.DashboardSectionResponse'
+      type: object
+    httpapi.DashboardSectionResponse:
+      properties:
+        charts:
+          $ref: '#/components/schemas/httpapi.ChartDataResponse'
+        label:
+          example: Current Month
+          type: string
+        stats:
+          $ref: '#/components/schemas/httpapi.StatsResponse'
+      type: object
+    httpapi.DayOfMonthBucketResponse:
+      properties:
+        amount:
+          example: 249.5
+          type: number
+        count:
+          example: 3
+          type: integer
+        day:
+          example: 15
+          type: integer
+      type: object
+    httpapi.ErrorResponse:
+      properties:
+        message:
+          example: Something went wrong.
+          type: string
+        request_id:
+          example: 7b08e51d-8e8f-4b4a-9c14-fd1ff4c823b3
+          type: string
+        validation_errors:
+          items:
+            $ref: '#/components/schemas/httpapi.ValidationError'
+          type: array
+          uniqueItems: false
+      required:
+        - message
+        - request_id
+      type: object
+    httpapi.ExtractionDiagnosticResponse:
+      properties:
+        amount_regex:
+          example: INR\s+([0-9,.]+)
+          type: string
+        created_at:
+          type: string
+        currency_regex:
+          example: (INR)
+          type: string
+        email_body:
+          example: Your card was charged INR 249.50 at Swiggy
+          type: string
+        failure_reasons:
+          example:
+            - amount_not_found
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        id:
+          example: 11111111-1111-1111-1111-111111111111
+          type: string
+        merchant_regex:
+          example: at\s+(.+)$
+          type: string
+        message_id:
+          example: gmail-message-id
+          type: string
+        reader:
+          example: gmail
+          type: string
+        received_at:
+          type: string
+        resolved_at:
+          type: string
+        rule_id:
+          example: 22222222-2222-2222-2222-222222222222
+          type: string
+        rule_name:
+          example: HDFC credit card
+          type: string
+        sender:
+          example: HDFC Bank
+          type: string
+        sender_email:
+          example: alerts@hdfcbank.net
+          type: string
+        snippet:
+          example: Your card was charged INR 249.50 at Swiggy
+          type: string
+        source:
+          example: HDFC Bank
+          type: string
+        status:
+          example: open
+          type: string
+        subject:
+          example: Transaction alert
+          type: string
+        updated_at:
+          type: string
+      type: object
+    httpapi.ExtractionDiagnosticStatusRequest:
+      properties:
+        status:
+          enum:
+            - open
+            - resolved
+            - ignored
+          example: resolved
+          type: string
+      required:
+        - status
+      type: object
+    httpapi.FacetsResponse:
+      properties:
+        buckets:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        categories:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        currencies:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        labels:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        merchants:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        sources:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.GuideLinkResponse:
+      properties:
+        label:
+          example: Thunderbird profiles
+          type: string
+        url:
+          example: https://support.mozilla.org/kb/profiles-where-thunderbird-stores-user-data
+          type: string
+      type: object
+    httpapi.GuideNoteResponse:
+      properties:
+        text:
+          example: Docker deployments need the Thunderbird profile mounted into the container.
+          type: string
+        type:
+          example: info
+          type: string
+      type: object
+    httpapi.GuideSectionResponse:
+      properties:
+        link:
+          $ref: '#/components/schemas/httpapi.GuideLinkResponse'
+        steps:
+          items:
+            $ref: '#/components/schemas/httpapi.GuideStepResponse'
+          type: array
+          uniqueItems: false
+        title:
+          example: Connect Thunderbird
+          type: string
+      type: object
+    httpapi.GuideStepResponse:
+      properties:
+        sub_steps:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        text:
+          example: Select your Thunderbird profile
+          type: string
+      type: object
+    httpapi.HealthResponse:
+      properties:
+        status:
+          example: ok
+          type: string
+      type: object
+    httpapi.HeatmapResponse:
+      properties:
+        buckets:
+          items:
+            $ref: '#/components/schemas/httpapi.DailyBucketResponse'
+          type: array
+          uniqueItems: false
+        by_day_of_month:
+          items:
+            $ref: '#/components/schemas/httpapi.DayOfMonthBucketResponse'
+          type: array
+          uniqueItems: false
+        by_weekday_hour:
+          items:
+            $ref: '#/components/schemas/httpapi.WeekdayHourBucketResponse'
+          type: array
+          uniqueItems: false
+        year:
+          example: 2026
+          type: integer
+      type: object
+    httpapi.LLMProviderConfigRequest:
+      properties:
+        base_url:
+          example: https://api.openai.com/v1
+          type: string
+        model:
+          example: gpt-5.6-terra
+          type: string
+      type: object
+    httpapi.LLMProviderConfigSaveRequest:
+      properties:
+        config:
+          $ref: '#/components/schemas/httpapi.LLMProviderConfigRequest'
+      required:
+        - config
+      type: object
+    httpapi.LLMProviderCredentialsRequest:
+      properties:
+        api_key:
+          example: sk-...
+          type: string
+      required:
+        - api_key
+      type: object
+    httpapi.LLMProviderDataUse:
+      properties:
+        mode:
+          example: no_training_by_default
+          type: string
+        policy_url:
+          example: https://platform.openai.com/docs/models/default-usage-policies-by-endpoint
+          type: string
+      type: object
+    httpapi.LLMProviderHealthResponse:
+      properties:
+        message:
+          example: OpenAI connection is healthy.
+          type: string
+        status:
+          example: ok
+          type: string
+      type: object
+    httpapi.LLMProviderInfoResponse:
+      properties:
+        api_key_link_text:
+          example: OpenAI dashboard
+          type: string
+        api_key_url:
+          example: https://platform.openai.com/api-keys
+          type: string
+        auth_type:
+          example: api_key
+          type: string
+        capabilities:
+          example:
+            - text_generation
+            - json_schema
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        config_schema:
+          additionalProperties: {}
+          type: object
+        data_use:
+          $ref: '#/components/schemas/httpapi.LLMProviderDataUse'
+        display_name:
+          example: OpenAI
+          type: string
+        model_options:
+          items:
+            $ref: '#/components/schemas/httpapi.LLMProviderModelOption'
+          type: array
+          uniqueItems: false
+        name:
+          example: openai
+          type: string
+      type: object
+    httpapi.LLMProviderModelOption:
+      properties:
+        cost:
+          example: Medium
+          type: string
+        description:
+          example: Recommended balance of intelligence and cost for rule drafting.
+          type: string
+        display_name:
+          example: GPT-5.6 Terra
+          type: string
+        id:
+          example: gpt-5.6-terra
+          type: string
+        quality:
+          example: High
+          type: string
+        recommended:
+          example: true
+          type: boolean
+      type: object
+    httpapi.LLMProviderStatusResponse:
+      properties:
+        active:
+          type: boolean
+        config:
+          $ref: '#/components/schemas/httpapi.LLMProviderConfigRequest'
+        config_present:
+          type: boolean
+        credentials_stored:
+          type: boolean
+        name:
+          example: openai
+          type: string
+        ready:
+          type: boolean
+      type: object
+    httpapi.LabelMappingsResponse:
+      additionalProperties:
+        items:
+          type: string
+        type: array
+      type: object
+    httpapi.LabelMutationResponse:
+      properties:
+        color:
+          example: '#f59e0b'
+          type: string
+        name:
+          example: ContractLabel
+          type: string
+      type: object
+    httpapi.LabelResponse:
+      properties:
+        color:
+          example: '#f59e0b'
+          type: string
+        created_at:
+          type: string
+        name:
+          example: food
+          type: string
+      type: object
+    httpapi.LabelTaxonomyExportRowResponse:
+      properties:
+        color:
+          example: '#f59e0b'
+          type: string
+        merchants:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        name:
+          example: Online
+          type: string
+      type: object
+    httpapi.MerchantReasonRequest:
+      properties:
+        reason:
+          example: contract check
+          type: string
+      type: object
+    httpapi.MerchantReasonResponse:
+      properties:
+        reason:
+          example: Internal transfer
+          type: string
+      type: object
+    httpapi.MonthlyBreakdownResponse:
+      properties:
+        labels:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        months:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        series:
+          items:
+            $ref: '#/components/schemas/httpapi.MonthlyBreakdownSeriesResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.MonthlyBreakdownSeriesResponse:
+      properties:
+        data:
+          items:
+            type: number
+          type: array
+          uniqueItems: false
+        label:
+          example: Food
+          type: string
+      type: object
+    httpapi.MuteMerchantRequest:
+      properties:
+        pattern:
+          example: Swiggy
+          type: string
+        reason:
+          example: contract check
+          type: string
+      required:
+        - pattern
+      type: object
+    httpapi.MuteMerchantResponse:
+      properties:
+        pattern:
+          example: Swiggy
+          type: string
+      type: object
+    httpapi.MutedMerchantResponse:
+      properties:
+        created_at:
+          type: string
+        id:
+          example: 11111111-1111-1111-1111-111111111111
+          type: string
+        muted_count:
+          type: integer
+        pattern:
+          example: Swiggy
+          type: string
+        reason:
+          example: contract check
+          type: string
+      type: object
+    httpapi.NameResponse:
+      properties:
+        name:
+          example: ContractCategory
+          type: string
+      type: object
+    httpapi.PreferencesPatchRequest:
+      properties:
+        base_currency:
+          example: USD
+          maxLength: 3
+          minLength: 3
+          type: string
+        lookback_days:
+          example: 365
+          maximum: 3650
+          minimum: 1
+          type: integer
+        scan_interval:
+          example: 120
+          maximum: 3600
+          minimum: 10
+          type: integer
+        time_format:
+          enum:
+            - HH:mm
+            - HH:mm:ss
+            - h:mm a
+            - h:mm:ss a
+          example: HH:mm
+          type: string
+        timezone:
+          example: Asia/Kolkata
+          type: string
+      type: object
+    httpapi.PreferencesResponse:
+      properties:
+        base_currency:
+          example: USD
+          type: string
+        lookback_days:
+          example: 365
+          type: integer
+        scan_interval:
+          example: 120
+          type: integer
+        time_format:
+          example: HH:mm
+          type: string
+        timezone:
+          example: Asia/Kolkata
+          type: string
+      type: object
+    httpapi.ProviderCheckpointResponse:
+      properties:
+        last_scan_at:
+          example: "2026-04-14T09:00:00Z"
+          type:
+            - string
+            - "null"
+      type: object
+    httpapi.ProviderConfigRequest:
+      additionalProperties: {}
+      type: object
+    httpapi.ProviderConfigResponse:
+      additionalProperties: {}
+      type: object
+    httpapi.ProviderConfigSaveResponse:
+      properties:
+        status:
+          example: saved
+          type: string
+      type: object
+    httpapi.ProviderDisconnectResponse:
+      properties:
+        files_removed:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        status:
+          example: disconnected
+          type: string
+      type: object
+    httpapi.ProviderGuideResponse:
+      properties:
+        notes:
+          items:
+            $ref: '#/components/schemas/httpapi.GuideNoteResponse'
+          type: array
+          uniqueItems: false
+        sections:
+          items:
+            $ref: '#/components/schemas/httpapi.GuideSectionResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.ProviderInfoResponse:
+      properties:
+        auth_type:
+          example: config
+          type: string
+        config_schema:
+          items:
+            $ref: '#/components/schemas/httpapi.ConfigFieldResponse'
+          type: array
+          uniqueItems: false
+        description:
+          example: Read transaction emails from Thunderbird
+          type: string
+        name:
+          example: thunderbird
+          type: string
+        requires_credentials_upload:
+          type: boolean
+      type: object
+    httpapi.ProviderSearchResponse:
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/httpapi.ProviderSearchResultResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.ProviderSearchResultResponse:
+      properties:
+        body:
+          example: INR 42.00 at Coffee
+          type: string
+        id:
+          example: 1879f6d32a7f3c11
+          type: string
+        received_at:
+          type: string
+        sender_email:
+          example: alerts@example.com
+          type: string
+        subject:
+          example: Card spend approved
+          type: string
+      type: object
+    httpapi.ProviderStatusResponse:
+      properties:
+        auth_state:
+          example: connected
+          type: string
+        auth_type:
+          example: config
+          type: string
+        authenticated:
+          type: boolean
+        config_present:
+          type: boolean
+        credentials_uploaded:
+          type: boolean
+        ready:
+          type: boolean
+      type: object
+    httpapi.ProviderTokenRevokeResponse:
+      properties:
+        status:
+          example: revoked
+          type: string
+      type: object
+    httpapi.RemovedCountResponse:
+      properties:
+        removed:
+          type: integer
+      type: object
+    httpapi.RuleDocumentEntryResponse:
+      properties:
+        amount_regex:
+          example: INR\s+([0-9,.]+)
+          type: string
+        currency_regex:
+          example: (INR)
+          type: string
+        merchant_regex:
+          example: at\s+(.+)$
+          type: string
+        name:
+          example: Contract Import Rule
+          type: string
+        sender_emails:
+          items:
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: false
+        source:
+          $ref: '#/components/schemas/httpapi.RuleSourceResponse'
+        subject_contains:
+          example: Contract transaction
+          type: string
+      required:
+        - amount_regex
+        - merchant_regex
+        - name
+        - sender_emails
+        - source
+      type: object
+    httpapi.RuleDocumentResponse:
+      properties:
+        presets:
+          $ref: '#/components/schemas/httpapi.RulePresetsResponse'
+        rules:
+          items:
+            $ref: '#/components/schemas/httpapi.RuleDocumentEntryResponse'
+          type: array
+          uniqueItems: false
+        version:
+          enum:
+            - 2
+          example: 2
+          type: integer
+      required:
+        - rules
+        - version
+      type: object
+    httpapi.RuleDraftExpectedRequest:
+      properties:
+        amount:
+          example: "123.45"
+          type: string
+        currency:
+          example: INR
+          type: string
+        merchant:
+          example: Example Store
+          type: string
+      type: object
+    httpapi.RuleDraftIssueResponse:
+      properties:
+        actual:
+          example: "123.00"
+          type: string
+        expected:
+          example: "123.45"
+          type: string
+        field:
+          example: amount
+          type: string
+        message:
+          example: Amount matched "123.00", expected "123.45".
+          type: string
+        sample_index:
+          example: 0
+          type: integer
+        sample_name:
+          example: Sample 1
+          type: string
+      type: object
+    httpapi.RuleDraftMatchResponse:
+      properties:
+        amount:
+          example: "123.45"
+          type: string
+        currency:
+          example: INR
+          type: string
+        merchant:
+          example: Example Store
+          type: string
+        sample_index:
+          example: 0
+          type: integer
+        sample_name:
+          example: Sample 1
+          type: string
+      type: object
+    httpapi.RuleDraftRequest:
+      properties:
+        amount_regex:
+          example: ""
+          type: string
+        currency_regex:
+          example: ""
+          type: string
+        merchant_regex:
+          example: ""
+          type: string
+        name:
+          example: Example Bank Card
+          type: string
+        samples:
+          items:
+            $ref: '#/components/schemas/httpapi.RuleDraftSampleRequest'
+          type: array
+          uniqueItems: false
+        sender_emails:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        source:
+          $ref: '#/components/schemas/httpapi.RuleSourceResponse'
+        subject_contains:
+          example: Card spend
+          type: string
+      type: object
+    httpapi.RuleDraftResponse:
+      properties:
+        draft:
+          $ref: '#/components/schemas/httpapi.RuleDraftRuleResponse'
+        matches:
+          items:
+            $ref: '#/components/schemas/httpapi.RuleDraftMatchResponse'
+          type: array
+          uniqueItems: false
+        validation_issues:
+          items:
+            $ref: '#/components/schemas/httpapi.RuleDraftIssueResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.RuleDraftRuleResponse:
+      properties:
+        amount_regex:
+          example: INR\s+([0-9,.]+)
+          type: string
+        currency_regex:
+          example: (INR)
+          type: string
+        merchant_regex:
+          example: at\s+(.+)$
+          type: string
+        name:
+          example: Example Bank Card
+          type: string
+        notes:
+          type: string
+        sender_emails:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        source:
+          $ref: '#/components/schemas/httpapi.RuleSourceResponse'
+        subject_contains:
+          example: Card spend
+          type: string
+      type: object
+    httpapi.RuleDraftSampleRequest:
+      properties:
+        body:
+          example: You spent INR 123.45 at Example Store.
+          type: string
+        expected:
+          $ref: '#/components/schemas/httpapi.RuleDraftExpectedRequest'
+        name:
+          example: Sample 1
+          type: string
+        sender:
+          example: alerts@example.com
+          type: string
+        subject:
+          example: Card spend alert
+          type: string
+      type: object
+    httpapi.RuleImportResponse:
+      properties:
+        imported:
+          example: 1
+          type: integer
+      type: object
+    httpapi.RuleMutationRequest:
+      properties:
+        amount_regex:
+          example: INR\s+([0-9,.]+)
+          type: string
+        currency_regex:
+          example: (INR)
+          type: string
+        merchant_regex:
+          example: at\s+(.+)$
+          type: string
+        name:
+          example: Contract Rule
+          type: string
+        sender_emails:
+          items:
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: false
+        source:
+          $ref: '#/components/schemas/httpapi.RuleSourceResponse'
+        subject_contains:
+          example: Contract transaction
+          type: string
+      required:
+        - amount_regex
+        - merchant_regex
+        - name
+        - sender_emails
+        - source
+      type: object
+    httpapi.RulePresetValueResponse:
+      properties:
+        origin:
+          example: custom
+          type: string
+        value:
+          example: Email
+          type: string
+      type: object
+    httpapi.RulePresetsResponse:
+      properties:
+        banks:
+          items:
+            $ref: '#/components/schemas/httpapi.RulePresetValueResponse'
+          type: array
+          uniqueItems: false
+        source_types:
+          items:
+            $ref: '#/components/schemas/httpapi.RulePresetValueResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.RuleResponse:
+      properties:
+        amount_regex:
+          example: INR\s+([0-9,.]+)
+          type: string
+        bank:
+          example: Contract Bank
+          type: string
+        created_at:
+          type: string
+        currency_regex:
+          example: (INR)
+          type: string
+        id:
+          example: 11111111-1111-1111-1111-111111111111
+          type: string
+        merchant_regex:
+          example: at\s+(.+)$
+          type: string
+        name:
+          example: Contract Rule
+          type: string
+        predefined:
+          type: boolean
+        sender_email:
+          example: contract@example.com
+          type: string
+        sender_emails:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        source:
+          $ref: '#/components/schemas/httpapi.RuleSourceResponse'
+        source_label:
+          example: Contract
+          type: string
+        source_type:
+          example: Email
+          type: string
+        subject_contains:
+          example: Contract transaction
+          type: string
+        transaction_source:
+          example: Email - Contract Bank
+          type: string
+        updated_at:
+          type: string
+      type: object
+    httpapi.RuleSourceResponse:
+      properties:
+        bank:
+          example: Contract Bank
+          type: string
+        label:
+          example: Contract
+          type: string
+        type:
+          example: Email
+          type: string
+      required:
+        - bank
+        - type
+      type: object
+    httpapi.ScanningSettingsPatchRequest:
+      properties:
+        active_reader:
+          example: gmail
+          type: string
+        enabled:
+          type: boolean
+      type: object
+    httpapi.ScanningSettingsResponse:
+      properties:
+        active_reader:
+          example: gmail
+          type: string
+        enabled:
+          example: true
+          type: boolean
+      type: object
+    httpapi.ScanningStatusResponse:
+      properties:
+        active_reader:
+          example: gmail
+          type: string
+        enabled:
+          example: true
+          type: boolean
+        last_failed_at:
+          type: string
+        last_started_at:
+          type: string
+        last_stopped_at:
+          type: string
+        next_retry_at:
+          type: string
+        public_message:
+          example: Reconnect your reader account to continue scanning.
+          type: string
+        reason_code:
+          example: needs_auth_invalid_grant
+          type: string
+        retry_count:
+          type: integer
+        state:
+          example: running
+          type: string
+        tenant_id:
+          example: 11111111-1111-1111-1111-111111111111
+          type: string
+        updated_at:
+          type: string
+      type: object
+    httpapi.SetupStatusResponse:
+      properties:
+        missing:
+          example:
+            - base_currency
+            - timezone
+            - time_format
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        required:
+          example: true
+          type: boolean
+      type: object
+    httpapi.StatsResponse:
+      properties:
+        base_currency:
+          example: INR
+          type: string
+        total_base:
+          type: number
+        total_by_category:
+          additionalProperties:
+            type: number
+          type: object
+        total_category_count:
+          additionalProperties:
+            type: integer
+          type: object
+        total_count:
+          type: integer
+      type: object
+    httpapi.StatusOnlyResponse:
+      properties:
+        status:
+          example: ok
+          type: string
+      type: object
+    httpapi.StatusResponse:
+      properties:
+        daemon:
+          $ref: '#/components/schemas/httpapi.DaemonStatus'
+        stats:
+          $ref: '#/components/schemas/httpapi.StatsResponse'
+      type: object
+    httpapi.SyncStatusResponse:
+      properties:
+        entries_updated:
+          type: integer
+        error:
+          type:
+            - string
+            - "null"
+        last_synced_at:
+          type:
+            - string
+            - "null"
+      type: object
+    httpapi.TaxonomyExportRowResponse:
+      properties:
+        merchants:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        name:
+          example: Food & Dining
+          type: string
+      type: object
+    httpapi.TaxonomyMappingsResponse:
+      additionalProperties:
+        items:
+          type: string
+        type: array
+      type: object
+    httpapi.ThunderbirdMailboxesResponse:
+      properties:
+        mailboxes:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.ThunderbirdProfilesResponse:
+      properties:
+        profiles:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.TimeBucketResponse:
+      properties:
+        amount:
+          example: 249.5
+          type: number
+        count:
+          example: 3
+          type: integer
+        period:
+          example: 2026-05
+          type: string
+      type: object
+    httpapi.TransactionLabelsRequest:
+      properties:
+        labels:
+          items:
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: false
+      required:
+        - labels
+      type: object
+    httpapi.TransactionResponse:
+      properties:
+        amount:
+          example: 249.5
+          type: number
+        bucket:
+          example: Needs
+          type: string
+        category:
+          example: Food & Dining
+          type: string
+        created_at:
+          type: string
+        currency:
+          example: INR
+          type: string
+        description:
+          example: Dinner order
+          type: string
+        exchange_rate:
+          type: number
+        id:
+          example: 00000000-0000-0000-0000-000000000001
+          type: string
+        labels:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        merchant_info:
+          example: Swiggy
+          type: string
+        message_id:
+          example: gmail-message-id
+          type: string
+        mute_reason:
+          example: Internal transfer
+          type: string
+        muted:
+          type: boolean
+        muted_by_merchant:
+          type: boolean
+        original_amount:
+          type: number
+        original_currency:
+          type: string
+        source:
+          $ref: '#/components/schemas/httpapi.RuleSourceResponse'
+        timestamp:
+          type: string
+        updated_at:
+          type: string
+      type: object
+    httpapi.TransactionUpdateRequest:
+      properties:
+        bucket:
+          example: Wants
+          type: string
+        category:
+          example: Food & Dining
+          type: string
+        description:
+          example: Dinner order
+          type: string
+        mute_reason:
+          example: Duplicate notification
+          type: string
+        muted:
+          example: true
+          type: boolean
+      type: object
+    httpapi.TransactionsListResponse:
+      properties:
+        base_currency:
+          example: INR
+          type: string
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+        total_amount:
+          type: number
+        transactions:
+          items:
+            $ref: '#/components/schemas/httpapi.TransactionResponse'
+          type: array
+          uniqueItems: false
+      type: object
+    httpapi.UpdateLabelRequest:
+      properties:
+        color:
+          example: '#f59e0b'
+          type: string
+      required:
+        - color
+      type: object
+    httpapi.UploadCredentialsResponse:
+      properties:
+        path:
+          example: db://reader_runtime/gmail/client_secret
+          type: string
+      type: object
+    httpapi.ValidationError:
+      properties:
+        field:
+          example: page_size
+          type: string
+        location:
+          example: query
+          type: string
+        message:
+          example: must be at most 100
+          type: string
+      type: object
+    httpapi.VersionResponse:
+      properties:
+        version:
+          example: dev
+          type: string
+      type: object
+    httpapi.WeekdayHourBucketResponse:
+      properties:
+        amount:
+          example: 249.5
+          type: number
+        count:
+          example: 3
+          type: integer
+        hour:
+          example: 14
+          type: integer
+        weekday:
+          example: 1
+          type: integer
+      type: object
+    httpapi.accessTokenResponse:
+      properties:
+        created_at:
+          type: string
+        expires_at:
+          type: string
+        id:
+          type: string
+        last_used_at:
+          type: string
+        name:
+          type: string
+        token:
+          type: string
+      type: object
+    httpapi.accountSetupResponse:
+      properties:
+        avatar_key:
+          type: string
+        email:
+          type: string
+      type: object
+    httpapi.bootstrapRequest:
+      properties:
+        avatar_key:
+          enum:
+            - default
+            - ledger
+            - wallet
+          example: default
+          type: string
+        display_name:
+          example: New Admin
+          type: string
+        email:
+          example: new-admin@example.com
+          type: string
+        password:
+          example: correct horse battery staple
+          minLength: 12
+          type: string
+      required:
+        - display_name
+        - email
+        - password
+      type: object
+    httpapi.bootstrapResponse:
+      properties:
+        required:
+          type: boolean
+      type: object
+    httpapi.completeAccountSetupRequest:
+      properties:
+        avatar_key:
+          enum:
+            - default
+            - ledger
+            - wallet
+          example: default
+          type: string
+        display_name:
+          example: Contract User
+          type: string
+        password:
+          example: correct horse battery staple
+          minLength: 12
+          type: string
+        token:
+          example: expensor_setup_invalid
+          type: string
+      required:
+        - display_name
+        - password
+        - token
+      type: object
+    httpapi.createAccessTokenRequest:
+      properties:
+        name:
+          example: contract
+          type: string
+      required:
+        - name
+      type: object
+    httpapi.createUserRequest:
+      properties:
+        email:
+          example: contract-user@example.com
+          type: string
+        role:
+          enum:
+            - admin
+            - user
+          example: user
+          type: string
+      required:
+        - email
+      type: object
+    httpapi.loginRequest:
+      properties:
+        email:
+          example: component-admin@example.com
+          type: string
+        password:
+          example: component admin password
+          type: string
+      required:
+        - email
+        - password
+      type: object
+    httpapi.principalResponse:
+      properties:
+        avatar_key:
+          type: string
+        display_name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        tenant_id:
+          type: string
+        user_id:
+          type: string
+      type: object
+    httpapi.setupTokenResponse:
+      properties:
+        expires_at:
+          type: string
+        token:
+          type: string
+      type: object
+    httpapi.updatePasswordRequest:
+      properties:
+        current_password:
+          example: component admin password
+          type: string
+        new_password:
+          example: correct horse battery staple
+          minLength: 12
+          type: string
+      required:
+        - current_password
+        - new_password
+      type: object
+    httpapi.updateProfileRequest:
+      properties:
+        avatar_key:
+          enum:
+            - default
+            - ledger
+            - wallet
+          example: wallet
+          type: string
+        display_name:
+          example: New Name
+          type: string
+      type: object
+    httpapi.updateUserRequest:
+      properties:
+        avatar_key:
+          enum:
+            - default
+            - ledger
+            - wallet
+          example: wallet
+          type: string
+        disabled:
+          example: false
+          type: boolean
+        display_name:
+          example: Contract User
+          type: string
+        role:
+          enum:
+            - admin
+            - user
+          example: user
+          type: string
+      type: object
+    httpapi.userResponse:
+      properties:
+        avatar_key:
+          type: string
+        created_at:
+          type: string
+        disabled_at:
+          type: string
+        display_name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        setup_pending:
+          type: boolean
+        tenant_id:
+          type: string
+        updated_at:
+          type: string
+        user_id:
+          type: string
+      type: object
+externalDocs:
+  description: ""
+  url: ""
+info:
+  description: This is the generated API contract for the Expensor backend.
+  title: Expensor API
+  version: dev
+openapi: 3.1.0
+paths:
+  /account-setup:
+    get:
+      parameters:
+        - description: Setup token
+          example: expensor_setup_invalid
+          in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.accountSetupResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get account setup metadata
+      tags:
+        - Auth
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.completeAccountSetupRequest'
+              description: Setup token and password
+              summary: request
+        description: Setup token and password
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Complete account setup
+      tags:
+        - Auth
+  /admin/logging/settings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AdminLoggingSettingsResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+      summary: Get runtime logging settings
+      tags:
+        - Admin
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.AdminLoggingSettingsPatchRequest'
+              description: Runtime logging settings patch
+              summary: request
+        description: Runtime logging settings patch
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AdminLoggingSettingsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+      summary: Update runtime logging settings
+      tags:
+        - Admin
+  /admin/scanning/settings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AdminScanningSettingsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get global scanning settings
+      tags:
+        - Admin
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.AdminScanningSettingsPatchRequest'
+              description: Global scanning settings patch
+              summary: request
+        description: Global scanning settings patch
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AdminScanningSettingsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Update global scanning settings
+      tags:
+        - Admin
+  /admin/users:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.userResponse'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: List instance users
+      tags:
+        - Auth
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.createUserRequest'
+              description: User account
+              summary: request
+        description: User account
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Create an instance user
+      tags:
+        - Auth
+  /admin/users/{id}:
+    delete:
+      parameters:
+        - description: User ID
+          example: 00000000-0000-0000-0000-00000000c0de
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Delete an instance user
+      tags:
+        - Auth
+    patch:
+      parameters:
+        - description: User ID
+          example: 00000000-0000-0000-0000-00000000c0de
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.updateUserRequest'
+              description: User update
+              summary: request
+        description: User update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.userResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Update an instance user
+      tags:
+        - Auth
+  /admin/users/{id}/setup-tokens:
+    post:
+      parameters:
+        - description: User ID
+          example: 00000000-0000-0000-0000-00000000c0de
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.setupTokenResponse'
+          description: Created
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Create a user setup token
+      tags:
+        - Auth
+  /auth/callback:
+    get:
+      parameters:
+        - description: OAuth state
+          in: query
+          name: state
+          required: true
+          schema:
+            type: string
+        - description: OAuth authorization code
+          in: query
+          name: code
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            text/html:
+              schema:
+                type: string
+          description: OK
+        "400":
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Handle reader OAuth callback
+      tags:
+        - Providers
+  /bootstrap:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.bootstrapResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get bootstrap status
+      tags:
+        - Auth
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.bootstrapRequest'
+              description: Bootstrap account
+              summary: request
+        description: Bootstrap account
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Create the first administrator account
+      tags:
+        - Auth
+  /config/banks:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.BankColorResponse'
+                type: array
+          description: OK
+      summary: List bank color mappings
+      tags:
+        - Taxonomy
+  /config/buckets:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.BucketResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List buckets
+      tags:
+        - Taxonomy
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.CreateBucketRequest'
+              description: Bucket payload
+              summary: request
+        description: Bucket payload
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.NameResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Create a bucket
+      tags:
+        - Taxonomy
+  /config/buckets/{name}:
+    delete:
+      parameters:
+        - description: Bucket name
+          example: ContractBucket
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: Clear the bucket from existing transactions
+          in: query
+          name: remove_from_transactions
+          schema:
+            type: boolean
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Delete a bucket
+      tags:
+        - Taxonomy
+  /config/buckets/{name}/merchant-mappings/{pattern}:
+    delete:
+      parameters:
+        - description: Bucket name
+          example: Needs
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: URL-encoded merchant pattern
+          example: Rent
+          in: path
+          name: pattern
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RemovedCountResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Remove a bucket by merchant pattern
+      tags:
+        - Taxonomy
+    put:
+      parameters:
+        - description: Bucket name
+          example: Needs
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: URL-encoded merchant pattern
+          example: Rent
+          in: path
+          name: pattern
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AppliedCountResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Apply a bucket by merchant pattern
+      tags:
+        - Taxonomy
+  /config/buckets/export:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.TaxonomyExportRowResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Export buckets
+      tags:
+        - Taxonomy
+  /config/buckets/mappings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.TaxonomyMappingsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get bucket mappings
+      tags:
+        - Taxonomy
+  /config/categories:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.CategoryResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List categories
+      tags:
+        - Taxonomy
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.CreateCategoryRequest'
+              description: Category payload
+              summary: request
+        description: Category payload
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.NameResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Create a category
+      tags:
+        - Taxonomy
+  /config/categories/{name}:
+    delete:
+      parameters:
+        - description: Category name
+          example: ContractCategory
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: Clear the category from existing transactions
+          in: query
+          name: remove_from_transactions
+          schema:
+            type: boolean
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Delete a category
+      tags:
+        - Taxonomy
+  /config/categories/{name}/merchant-mappings/{pattern}:
+    delete:
+      parameters:
+        - description: Category name
+          example: Food & Dining
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: URL-encoded merchant pattern
+          example: Swiggy
+          in: path
+          name: pattern
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RemovedCountResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Remove a category by merchant pattern
+      tags:
+        - Taxonomy
+    put:
+      parameters:
+        - description: Category name
+          example: Food & Dining
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: URL-encoded merchant pattern
+          example: Swiggy
+          in: path
+          name: pattern
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AppliedCountResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Apply a category by merchant pattern
+      tags:
+        - Taxonomy
+  /config/categories/export:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.TaxonomyExportRowResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Export categories
+      tags:
+        - Taxonomy
+  /config/categories/mappings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.TaxonomyMappingsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get category mappings
+      tags:
+        - Taxonomy
+  /config/labels:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.LabelResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List labels
+      tags:
+        - Taxonomy
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.CreateLabelRequest'
+              description: Label payload
+              summary: request
+        description: Label payload
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.LabelMutationResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Create a label
+      tags:
+        - Taxonomy
+  /config/labels/{name}:
+    delete:
+      parameters:
+        - description: Label name
+          example: ContractLabel
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: Remove the label from existing transactions
+          in: query
+          name: remove_from_transactions
+          schema:
+            type: boolean
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Delete a label
+      tags:
+        - Taxonomy
+    put:
+      parameters:
+        - description: Label name
+          example: ContractLabel
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.UpdateLabelRequest'
+              description: Label color payload
+              summary: request
+        description: Label color payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.LabelMutationResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Update a label
+      tags:
+        - Taxonomy
+  /config/labels/{name}/merchant-mappings/{pattern}:
+    delete:
+      parameters:
+        - description: Label name
+          example: Online
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: URL-encoded merchant pattern
+          example: Swiggy
+          in: path
+          name: pattern
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RemovedCountResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Remove a label by merchant pattern
+      tags:
+        - Taxonomy
+    put:
+      parameters:
+        - description: Label name
+          example: ContractLabel
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: URL-encoded merchant pattern
+          example: Swiggy
+          in: path
+          name: pattern
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AppliedCountResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Apply a label by merchant pattern
+      tags:
+        - Taxonomy
+  /config/labels/export:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.LabelTaxonomyExportRowResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Export labels
+      tags:
+        - Taxonomy
+  /config/labels/mappings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.LabelMappingsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get label mappings
+      tags:
+        - Taxonomy
+  /config/preferences:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.PreferencesResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get application preferences
+      tags:
+        - Config
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.PreferencesPatchRequest'
+              description: Preferences to update
+              summary: request
+        description: Preferences to update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.PreferencesResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Update application preferences
+      tags:
+        - Config
+  /config/providers/{name}/checkpoint:
+    delete:
+      parameters:
+        - description: Reader name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            enum:
+              - thunderbird
+              - gmail
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Clear a reader checkpoint
+      tags:
+        - Config
+    get:
+      parameters:
+        - description: Reader name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            enum:
+              - thunderbird
+              - gmail
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderCheckpointResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get a reader checkpoint
+      tags:
+        - Config
+  /config/setup-status:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.SetupStatusResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get first-run setup status
+      tags:
+        - Config
+  /config/sync:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Trigger community content sync
+      tags:
+        - Config
+  /config/sync/settings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.CommunitySyncSettingsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get community sync settings
+      tags:
+        - Config
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.CommunitySyncSettingsPatchRequest'
+              description: Community sync settings patch
+              summary: body
+        description: Community sync settings patch
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.CommunitySyncSettingsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Update community sync settings
+      tags:
+        - Config
+  /config/sync/status:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.SyncStatusResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get community sync status
+      tags:
+        - Config
+  /daemon/rescan:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.DaemonReaderRequest'
+              description: Daemon rescan request
+              summary: request
+        description: Daemon rescan request
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: Accepted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Implemented
+      summary: Trigger a full rescan
+      tags:
+        - Bootstrap
+  /daemon/start:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.DaemonReaderRequest'
+              description: Daemon start request
+              summary: request
+        description: Daemon start request
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: Daemon starting
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Implemented
+      summary: Start the daemon
+      tags:
+        - Bootstrap
+  /extraction-diagnostics:
+    get:
+      parameters:
+        - description: Diagnostic status filter
+          in: query
+          name: status
+          schema:
+            default: open
+            enum:
+              - open
+              - resolved
+              - ignored
+              - all
+            type: string
+        - description: Maximum rows to return
+          in: query
+          name: limit
+          schema:
+            default: 20
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.ExtractionDiagnosticResponse'
+                type: array
+          description: OK
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List extraction diagnostics
+      tags:
+        - Extraction Diagnostics
+  /extraction-diagnostics/{id}:
+    get:
+      parameters:
+        - description: Diagnostic ID
+          example: 00000000-0000-0000-0000-00000000c002
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ExtractionDiagnosticResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get an extraction diagnostic
+      tags:
+        - Extraction Diagnostics
+    patch:
+      parameters:
+        - description: Diagnostic ID
+          example: 00000000-0000-0000-0000-00000000c002
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.ExtractionDiagnosticStatusRequest'
+              description: Diagnostic status payload
+              summary: request
+        description: Diagnostic status payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ExtractionDiagnosticResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Update extraction diagnostic status
+      tags:
+        - Extraction Diagnostics
+  /health:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.HealthResponse'
+          description: OK
+      summary: Health check
+      tags:
+        - Bootstrap
+  /llm/providers:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.LLMProviderInfoResponse'
+                type: array
+          description: OK
+      summary: List LLM providers
+      tags:
+        - LLM
+  /llm/providers/{name}:
+    delete:
+      parameters:
+        - description: Provider name
+          example: openai
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Disconnect an LLM provider
+      tags:
+        - LLM
+  /llm/providers/{name}/activate:
+    post:
+      parameters:
+        - description: Provider name
+          example: openai
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Too Many Requests
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Gateway
+      summary: Activate an LLM provider
+      tags:
+        - LLM
+  /llm/providers/{name}/config:
+    put:
+      parameters:
+        - description: Provider name
+          example: openai
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.LLMProviderConfigSaveRequest'
+              description: Provider config
+              summary: request
+        description: Provider config
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Save LLM provider config
+      tags:
+        - LLM
+  /llm/providers/{name}/credentials:
+    put:
+      parameters:
+        - description: Provider name
+          example: openai
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.LLMProviderCredentialsRequest'
+              description: Provider credentials
+              summary: request
+        description: Provider credentials
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Save LLM provider credentials
+      tags:
+        - LLM
+  /llm/providers/{name}/healthcheck:
+    post:
+      parameters:
+        - description: Provider name
+          example: openai
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.LLMProviderHealthResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Too Many Requests
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Gateway
+      summary: Check LLM provider connectivity
+      tags:
+        - LLM
+  /llm/providers/{name}/status:
+    get:
+      parameters:
+        - description: Provider name
+          example: openai
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.LLMProviderStatusResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get LLM provider status
+      tags:
+        - LLM
+  /merchants/categorize:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.CategorizeMerchantRequest'
+              description: Merchant categorization payload
+              summary: request
+        description: Merchant categorization payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.CategorizeMerchantResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Categorize all matching merchant transactions
+      tags:
+        - Transactions
+  /muted-merchants:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.MutedMerchantResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List muted merchant patterns
+      tags:
+        - Transactions
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.MuteMerchantRequest'
+              description: Merchant mute payload
+              summary: request
+        description: Merchant mute payload
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.MuteMerchantResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Mute transactions by merchant pattern
+      tags:
+        - Transactions
+  /muted-merchants/{id}:
+    delete:
+      parameters:
+        - description: Muted merchant ID
+          example: 00000000-0000-0000-0000-00000000c003
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Unmute existing transactions matching the merchant pattern
+          in: query
+          name: unmute
+          schema:
+            type: boolean
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Delete a muted merchant pattern
+      tags:
+        - Transactions
+    patch:
+      parameters:
+        - description: Muted merchant ID
+          example: 00000000-0000-0000-0000-00000000c003
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.MerchantReasonRequest'
+              description: Muted merchant reason payload
+              summary: request
+        description: Muted merchant reason payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.MerchantReasonResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Update a muted merchant reason
+      tags:
+        - Transactions
+  /profile:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get the current user profile
+      tags:
+        - Auth
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.updateProfileRequest'
+              description: Profile update
+              summary: request
+        description: Profile update
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Update the current user profile
+      tags:
+        - Auth
+  /profile/password:
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.updatePasswordRequest'
+              description: Password update
+              summary: request
+        description: Password update
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Update the current user password
+      tags:
+        - Auth
+  /providers:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.ProviderInfoResponse'
+                type: array
+          description: OK
+      summary: List providers
+      tags:
+        - Providers
+  /providers/{name}:
+    delete:
+      parameters:
+        - description: Provider name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            enum:
+              - thunderbird
+              - gmail
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderDisconnectResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Disconnect a reader
+      tags:
+        - Providers
+  /providers/{name}/auth/exchange:
+    post:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.AuthExchangeRequest'
+              description: OAuth callback URL payload
+              summary: request
+        description: OAuth callback URL payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AuthExchangeResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Exchange a pasted reader OAuth callback URL
+      tags:
+        - Providers
+  /providers/{name}/auth/start:
+    post:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AuthStartResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "412":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Precondition Failed
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Start reader OAuth authorization
+      tags:
+        - Providers
+  /providers/{name}/auth/status:
+    get:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.AuthStatusResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get provider auth status
+      tags:
+        - Providers
+  /providers/{name}/auth/token:
+    delete:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderTokenRevokeResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Revoke a reader OAuth token
+      tags:
+        - Providers
+  /providers/{name}/config:
+    get:
+      parameters:
+        - description: Provider name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderConfigResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get reader runtime config
+      tags:
+        - Providers
+    put:
+      parameters:
+        - description: Provider name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.ProviderConfigRequest'
+              description: Provider config JSON
+              summary: request
+        description: Provider config JSON
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderConfigSaveResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Save reader runtime config
+      tags:
+        - Providers
+  /providers/{name}/credentials:
+    post:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+          text/plain:
+            schema:
+              title: request
+              type: object
+        description: OAuth client credentials JSON
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.UploadCredentialsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Request Entity Too Large
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Upload reader OAuth credentials
+      tags:
+        - Providers
+  /providers/{name}/credentials/status:
+    get:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.CredentialsStatusResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get provider credentials status
+      tags:
+        - Providers
+  /providers/{name}/guide:
+    get:
+      parameters:
+        - description: Provider name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderGuideResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+      summary: Get provider setup guide
+      tags:
+        - Providers
+  /providers/{name}/messages:
+    get:
+      parameters:
+        - description: Provider name
+          example: gmail
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: Subject substring
+          in: query
+          name: subject
+          required: true
+          schema:
+            type: string
+        - description: Maximum messages to return
+          in: query
+          name: limit
+          schema:
+            maximum: 50
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderSearchResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "412":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Precondition Failed
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Search provider messages for rule samples
+      tags:
+        - Providers
+  /providers/{name}/status:
+    get:
+      parameters:
+        - description: Provider name
+          example: thunderbird
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ProviderStatusResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+      summary: Get provider readiness status
+      tags:
+        - Providers
+  /providers/thunderbird/discover/mailboxes:
+    get:
+      parameters:
+        - description: Thunderbird profile path
+          in: query
+          name: profile
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ThunderbirdMailboxesResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Discover Thunderbird mailboxes
+      tags:
+        - Providers
+  /providers/thunderbird/discover/profiles:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ThunderbirdProfilesResponse'
+          description: OK
+      summary: Discover Thunderbird profiles
+      tags:
+        - Providers
+  /rule-drafts:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.RuleDraftRequest'
+              description: Rule draft request
+              summary: request
+        description: Rule draft request
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RuleDraftResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Too Many Requests
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Gateway
+      summary: Draft a rule using the active LLM provider
+      tags:
+        - Rules
+  /rules:
+    get:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.RuleResponse'
+                type: array
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List rules
+      tags:
+        - Rules
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.RuleMutationRequest'
+              description: Rule payload
+              summary: request
+        description: Rule payload
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RuleResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Create a rule
+      tags:
+        - Rules
+  /rules/{id}:
+    delete:
+      parameters:
+        - description: Rule ID
+          example: 00000000-0000-0000-0000-00000000c001
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Delete a rule
+      tags:
+        - Rules
+    put:
+      parameters:
+        - description: Rule ID
+          example: 00000000-0000-0000-0000-00000000c001
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.RuleMutationRequest'
+              description: Rule payload
+              summary: request
+        description: Rule payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RuleResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Update a rule
+      tags:
+        - Rules
+  /rules/export:
+    get:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RuleDocumentResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Export rules
+      tags:
+        - Rules
+  /rules/import:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.RuleDocumentResponse'
+              description: Rules document
+              summary: request
+        description: Rules document
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.RuleImportResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Import rules
+      tags:
+        - Rules
+  /scanning/rescans:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.DaemonReaderRequest'
+              description: Rescan request
+              summary: request
+        description: Rescan request
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: Accepted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Implemented
+      summary: Create a tenant scanning rescan request
+      tags:
+        - Scanning
+  /scanning/settings:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ScanningSettingsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get tenant scanning settings
+      tags:
+        - Scanning
+    patch:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.ScanningSettingsPatchRequest'
+              description: Scanning settings patch
+              summary: request
+        description: Scanning settings patch
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ScanningSettingsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Update tenant scanning settings
+      tags:
+        - Scanning
+  /scanning/status:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ScanningStatusResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get tenant scanning status
+      tags:
+        - Scanning
+  /session:
+    delete:
+      responses:
+        "204":
+          description: No Content
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Delete the current browser session
+      tags:
+        - Auth
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Get the current session
+      tags:
+        - Auth
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.loginRequest'
+              description: Login credentials
+              summary: request
+        description: Login credentials
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.principalResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Create a browser session
+      tags:
+        - Auth
+  /stats/charts:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ChartDataResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get chart data
+      tags:
+        - Stats
+  /stats/dashboard:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.DashboardDataResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get dashboard data
+      tags:
+        - Stats
+  /stats/heatmap:
+    get:
+      parameters:
+        - description: RFC3339 start timestamp
+          example: "2026-05-01T00:00:00Z"
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: RFC3339 end timestamp
+          example: "2026-05-31T23:59:59Z"
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: Calendar year; cannot be combined with from or to
+          example: 2026
+          in: query
+          name: year
+          schema:
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.HeatmapResponse'
+          description: OK
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get spending heatmap
+      tags:
+        - Stats
+  /stats/labels/monthly:
+    get:
+      parameters:
+        - description: Breakdown dimension
+          in: query
+          name: dimension
+          schema:
+            default: labels
+            enum:
+              - labels
+              - categories
+              - buckets
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.MonthlyBreakdownResponse'
+          description: OK
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get label monthly spend
+      tags:
+        - Stats
+  /status:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusResponse'
+          description: OK
+      summary: Get daemon and stats status
+      tags:
+        - Bootstrap
+  /tokens:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/httpapi.accessTokenResponse'
+                type: array
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: List programmatic access tokens
+      tags:
+        - Auth
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.createAccessTokenRequest'
+              description: Access token metadata
+              summary: request
+        description: Access token metadata
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.accessTokenResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Create a programmatic access token
+      tags:
+        - Auth
+  /tokens/{id}:
+    delete:
+      parameters:
+        - description: Token ID
+          example: 00000000-0000-0000-0000-00000000c0de
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+      summary: Revoke a programmatic access token
+      tags:
+        - Auth
+  /transactions:
+    get:
+      parameters:
+        - description: 1-based page number; 0 defaults to 1
+          in: query
+          name: page
+          schema:
+            default: 1
+            minimum: 0
+            type: integer
+        - description: Page size
+          in: query
+          name: page_size
+          schema:
+            default: 20
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Merchant filter
+          in: query
+          name: merchant
+          schema:
+            type: string
+        - description: Category filter
+          in: query
+          name: category
+          schema:
+            type: string
+        - description: Only transactions without a category when set to 1
+          in: query
+          name: category_missing
+          schema:
+            enum:
+              - 1
+            type: integer
+        - description: Comma-separated categories to exclude
+          in: query
+          name: exclude_categories
+          schema:
+            type: string
+        - description: Currency filter
+          in: query
+          name: currency
+          schema:
+            type: string
+        - description: Source filter
+          in: query
+          name: source
+          schema:
+            type: string
+        - description: Comma-separated sources to exclude
+          in: query
+          name: exclude_sources
+          schema:
+            type: string
+        - description: Source type filter
+          in: query
+          name: source_type
+          schema:
+            type: string
+        - description: Comma-separated source types to exclude
+          in: query
+          name: exclude_source_types
+          schema:
+            type: string
+        - description: Bank filter
+          in: query
+          name: bank
+          schema:
+            type: string
+        - description: Comma-separated banks to exclude
+          in: query
+          name: exclude_banks
+          schema:
+            type: string
+        - description: Label filter
+          in: query
+          name: label
+          schema:
+            type: string
+        - description: Only transactions without labels when set to 1
+          in: query
+          name: label_missing
+          schema:
+            enum:
+              - 1
+            type: integer
+        - description: Comma-separated labels to exclude
+          in: query
+          name: exclude_labels
+          schema:
+            type: string
+        - description: Bucket filter
+          in: query
+          name: bucket
+          schema:
+            type: string
+        - description: Only transactions without a bucket when set to 1
+          in: query
+          name: bucket_missing
+          schema:
+            enum:
+              - 1
+            type: integer
+        - description: Comma-separated buckets to exclude
+          in: query
+          name: exclude_buckets
+          schema:
+            type: string
+        - description: RFC3339 start timestamp
+          in: query
+          name: date_from
+          schema:
+            type: string
+        - description: RFC3339 end timestamp
+          in: query
+          name: date_to
+          schema:
+            type: string
+        - description: Include muted transactions when set to 1
+          in: query
+          name: show_muted
+          schema:
+            enum:
+              - 1
+            type: integer
+        - description: Return only muted transactions when set to 1
+          in: query
+          name: muted_only
+          schema:
+            enum:
+              - 1
+            type: integer
+        - description: Return only individually muted transactions when set to 1
+          in: query
+          name: individual_only
+          schema:
+            enum:
+              - 1
+            type: integer
+        - description: PostgreSQL DOW weekday filter (0=Sunday...6=Saturday)
+          in: query
+          name: weekday
+          schema:
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+              - 6
+            type: integer
+        - description: Minimum hour filter (0-23)
+          in: query
+          name: hour_from
+          schema:
+            maximum: 23
+            minimum: 0
+            type: integer
+        - description: Maximum hour filter (0-23)
+          in: query
+          name: hour_to
+          schema:
+            maximum: 23
+            minimum: 0
+            type: integer
+        - description: IANA timezone used for weekday/hour filters
+          in: query
+          name: tz
+          schema:
+            type: string
+        - description: Free-text search over merchant and description
+          in: query
+          name: q
+          schema:
+            type: string
+        - description: Sort field
+          in: query
+          name: sort_by
+          schema:
+            enum:
+              - timestamp
+            type: string
+        - description: Sort direction
+          in: query
+          name: sort_dir
+          schema:
+            enum:
+              - asc
+              - desc
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.TransactionsListResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: List transactions
+      tags:
+        - Transactions
+  /transactions/{id}:
+    get:
+      parameters:
+        - description: Transaction ID
+          example: 00000000-0000-0000-0000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.TransactionResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get a transaction
+      tags:
+        - Transactions
+    patch:
+      parameters:
+        - description: Transaction ID
+          example: 00000000-0000-0000-0000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.TransactionUpdateRequest'
+              description: Transaction update payload
+              summary: request
+        description: Transaction update payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.TransactionResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Update a transaction
+      tags:
+        - Transactions
+  /transactions/{id}/labels:
+    post:
+      parameters:
+        - description: Transaction ID
+          example: 00000000-0000-0000-0000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/httpapi.TransactionLabelsRequest'
+              description: Labels payload
+              summary: request
+        description: Labels payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Add labels to a transaction
+      tags:
+        - Transactions
+  /transactions/{id}/labels/{label}:
+    delete:
+      parameters:
+        - description: Transaction ID
+          example: 00000000-0000-0000-0000-000000000001
+          in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Label name
+          example: Online
+          in: path
+          name: label
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.StatusOnlyResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Remove a label from a transaction
+      tags:
+        - Transactions
+  /transactions/facets:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.FacetsResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.ErrorResponse'
+          description: Service Unavailable
+      summary: Get transaction facets
+      tags:
+        - Transactions
+  /version:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.VersionResponse'
+          description: OK
+      summary: Get backend version
+      tags:
+        - Bootstrap
+servers:
+  - url: /api
